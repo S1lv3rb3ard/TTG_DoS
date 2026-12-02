@@ -82,6 +82,7 @@ include("intralayer.jl")      # Jung–MacDonald shells, Bloch matrix, Dirac ene
 include("interlayer.jl")      # Fang–Kaxiras hopping, its analytic refit, and their Fourier transforms
 include("window.jl")          # labels, W- and L-truncation, connectedness search
 include("hamiltonian.jl")     # Model and the assembly of Ĥ_q^{(τ,W,L)}
+include("continuum.jl")       # continuum model of Appendix G on the same windows
 include("reference.jl")       # slow reference implementations for tests
 include("kpm.jl")             # Chebyshev moments; densities with the Jackson, delta-Chebyshev or Gaussian kernel
 include("sell.jl")            # reachable rows and sliced ELLPACK storage for the GPU recurrence
@@ -97,6 +98,7 @@ export InterlayerModel, InterlayerParameters, FANG_KAXIRAS, AnalyticRefit, ANALY
 export interlayer_hopping, closed_form_hankel, HankelTable, hankel, fourier_hopping
 export Label, Window, zero_label, shifted_momentum, momentum, dimension, orbitals, search_window
 export Model, hamiltonian, interlayer_entry, neighbours, interlayer_row_sum, spectral_bound, restrict
+export ContinuumModel, dirac_velocity, tunnelling
 export ANGLE_SETS, triple_parameters, claim_directory, lock_directory, unlock_directory, moments_complete, write_moments, run_jobs
 export reference_hamiltonian, reference_fourier_hopping, reference_bloch, gaussian_density, reference_moments
 export jackson, kpm_density, kpm_density!, chebyshev_moments, kpm_resolution, gpu_matrix

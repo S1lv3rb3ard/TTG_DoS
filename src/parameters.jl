@@ -14,17 +14,23 @@ and W, L in Å⁻¹:
 | 2   | (−√3/2, 0, √2/2)   | 0.3771  | 30.56   |
 | 3   | (−1.39, 0, 2.4)    | 0.4596  | 18.95   |
 | 4   | (−1.39, 0, 2.8)    | 0.4744  | 19.555  |
+| 5   | (−0.7, 0, 1.4)     | 0.3972  | 32.51   |
+| 6   | (−1.1, 0, 1.1)     | 0.4008  | 20.88   |
 
 Sets 1 and 2 are the triples of the manuscript with its values of W and L. Sets 3 and 4 follow
 (5.3)–(5.5) evaluated for a = 1.42√3 Å (set 4: W₁ = 0.3102); the same evaluation gives 0.4748,
 19.43 for set 1 and 0.3777, 30.60 for set 2, which differ from the manuscript's values in the
-fourth digit.
+fourth digit. Set 5 has half the angles of set 1 (Results figures of 20 November 2026); its values
+follow (5.3)–(5.5) in the same way (W₁ = 0.1558, W* = 0.6387). Set 6 was added for a line cut
+(21 November 2026); (5.3)–(5.5) give W₁ = 0.1630, W* = 0.6387.
 """
 const ANGLE_SETS = (
     (θ = (-1.4, 0.0, 2.8), W = 0.4742, L = 19.40),
     (θ = (-√3 / 2, 0.0, √2 / 2), W = 0.3771, L = 30.56),
     (θ = (-1.39, 0.0, 2.4), W = 0.4596, L = 18.95),
     (θ = (-1.39, 0.0, 2.8), W = 0.4744, L = 19.555),
+    (θ = (-0.7, 0.0, 1.4), W = 0.3972, L = 32.51),
+    (θ = (-1.1, 0.0, 1.1), W = 0.4008, L = 20.88),
 )
 
 """

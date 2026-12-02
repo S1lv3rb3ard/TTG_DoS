@@ -440,6 +440,74 @@ end
     end
 end
 
+@testset "continuum model (Appendix G)" begin
+    st = stack
+    cm = ContinuumModel(st)
+    @test cm.v_F ≈ dirac_velocity(Shells(st.a), st)
+    @test 5.0 < cm.v_F < 6.0
+    @test tunnelling(cm, 1) ≈ [0.07 0.11; 0.11 0.07]
+    @test tunnelling(cm, 2)[1, 2] ≈ 0.11 * cis(-2π / 3) && tunnelling(cm, 2)[2, 1] ≈ 0.11 * cis(2π / 3)
+    win = Window(st, st.K[2], 0.25, 12.0)
+    H = hamiltonian(cm, win)
+    @test H == H'
+    B_H, 𝔍 = spectral_bound(cm, 0.25)
+    @test opnorm(H, Inf) ≤ B_H
+    # ω = 0: every label is a Dirac cone at its shifted momentum ζ(x)
+    H0 = hamiltonian(ContinuumModel(st; ω₀ = 0, ω₁ = 0), win)
+    e0 = sort(eigvals(Hermitian(Matrix(H0))))
+    @test e0 ≈ sort([σ * cm.v_F * norm(ζ) for ζ in win.ζ for σ in (-1, 1)]) atol = 1e-10
+    # every coupling is a momentum transfer q⁽ⁿ⁾: ζ(y) − ζ(x) ∈ {q⁽¹⁾, q⁽²⁾, q⁽³⁾}
+    I, J, _ = findnz(H)
+    ok = true
+    for (i, j) in zip(I, J)
+        s, s′ = (i + 1) ÷ 2, (j + 1) ÷ 2
+        a, b = win.labels[s].layer, win.labels[s′].layer
+        b == a + 1 || continue
+        q₁ = st.K[a] - st.K[b]
+        d = win.ζ[s′] - win.ζ[s]
+        ok &= minimum(norm(d - r * q₁) for r in (rotation(0.0), rotation(-120.0), rotation(120.0))) < 1e-9
+    end
+    @test ok
+    # at weak coupling the model equals the first-order Taylor expansion of the tight-binding model
+    # (intralayer blocks linearized at each label's Dirac point, interlayer ĥ(p) frozen at ‖p‖₂ = ‖K‖₂,
+    # only the three shortest p), up to the anisotropy of the intralayer model
+    function taylor(window, c; dk = 1e-6)
+        q = window.q; n = dimension(window)
+        I, J, V = Int[], Int[], ComplexF64[]
+        for (s, x) in enumerate(window.labels)
+            t = x.layer; ζ = window.ζ[s]; K_D = U.momentum(st, q, x) - ζ
+            h(k) = bloch(model.shells, st, t, k; E_D = model.E_D)
+            hx = (h(K_D + U.Vec2(dk, 0.0)) - h(K_D - U.Vec2(dk, 0.0))) / (2dk)
+            hy = (h(K_D + U.Vec2(0.0, dk)) - h(K_D - U.Vec2(0.0, dk))) / (2dk)
+            blk = h(K_D) + hx * ζ[1] + hy * ζ[2]
+            for β in 1:2, α in 1:2; push!(I, 2s - 2 + α); push!(J, 2s - 2 + β); push!(V, blk[α, β]); end
+            U.candidates(model, q, x; upper = true) do y, b, p, G′ₐ, φ_b
+                norm(p) < 2.5 || return
+                s′ = get(window.index, y, 0); s′ == 0 && return
+                blk = c * U.coupling(model, t, b, st.Knorm * p / norm(p), G′ₐ, φ_b)
+                for β in 1:2, α in 1:2
+                    push!(I, 2s - 2 + α); push!(J, 2s′ - 2 + β); push!(V, blk[α, β])
+                    push!(I, 2s′ - 2 + β); push!(J, 2s - 2 + α); push!(V, conj(blk[α, β]))
+                end
+            end
+        end
+        return sparse(I, J, V, n, n)
+    end
+    levels(H) = (e = eigvals(Hermitian(Matrix(H))); sort(e[sortperm(abs.(e))][1:12]))
+    w = abs(interlayer_entry(model, 1, 2, st.K[1])[1, 1])
+    for q in (st.K[1], st.K[2])
+        wq = Window(st, q, 0.25, 12.0)
+        reference = levels(taylor(wq, 0.1))
+        uncoupled = levels(taylor(wq, 0.0))
+        continuum = levels(hamiltonian(ContinuumModel(st; ω₀ = 0.1w, ω₁ = 0.1w), wq))
+        @test maximum(abs.(reference - uncoupled)) > 0.01           # the coupling moves the levels by > 10 meV
+        @test maximum(abs.(reference - continuum)) < 5e-4          # the continuum model follows within 0.5 meV
+    end
+    # a window whose Dirac points are not K_t is refused
+    far = Window(st, st.K′[2], 0.25, 12.0)
+    @test_throws ArgumentError hamiltonian(cm, far)
+end
+
 @testset "kernel polynomial method (Section 4.5)" begin
     g = jackson(50)
     @test g[1] ≈ 1
@@ -808,11 +876,13 @@ end
 @testset "angle sets and output folders of the drivers" begin
     @test triple_parameters(1) == ((-1.4, 0.0, 2.8), 0.4742, 19.40)
     @test triple_parameters(4) == ((-1.39, 0.0, 2.8), 0.4744, 19.555)
-    @test length(ANGLE_SETS) == 4
+    @test triple_parameters(5) == ((-0.7, 0.0, 1.4), 0.3972, 32.51)
+    @test triple_parameters(6) == ((-1.1, 0.0, 1.1), 0.4008, 20.88)
+    @test length(ANGLE_SETS) == 6
     @test_throws ArgumentError triple_parameters(0)
-    @test_throws ArgumentError triple_parameters(5)
-    # rule (5.5), L = W / min|θ_j| with the angle in radians, for the four sets
-    for (θ, W, L) in triple_parameters.(1:4)
+    @test_throws ArgumentError triple_parameters(7)
+    # rule (5.5), L = W / min|θ_j| with the angle in radians, for the six sets
+    for (θ, W, L) in triple_parameters.(1:6)
         @test L ≈ W / deg2rad(minimum(abs, filter(!iszero, collect(θ)))) rtol = 2e-3
     end
     mktempdir() do directory

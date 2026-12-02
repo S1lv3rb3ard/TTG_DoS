@@ -241,40 +241,61 @@ function run_choose_W(; set::Int, L::Real, P::Int, candidates, W_ref::Real, Nq::
 end
 
 """
-    sweep_L(; set, W, Ls, L_ref, P, B_H, momenta, precision, drop, E, log) -> (; Ls, difference, labels, seconds)
+    sweep_L(; set, W, Ls, L_ref, P, B_H, momenta, precision, drop, E, log, directory) -> (; Ls, difference, labels, seconds)
 
 The L-difference at fixed W: the relative difference (5.2) of F_L(q, ·) to F_{L_ref}(q, ·) at the
 momenta `momenta` of the line cut, at the common scale s = 0.95/B_H (pass the B_H of the W-sweep).
+With `directory` the moments are written there as `mu_L<L>_q<index>.bin` (the reference as
+`mu_L<L_ref>_…`) next to a `meta.txt`, as in `choose_W`, so that the differences can be evaluated
+afterwards with other kernels or fewer moments.
 """
 function sweep_L(; set::Int, W::Real, Ls, L_ref::Real, P::Int, B_H::Real, Nq::Int = 60, momenta = 1:60:(5Nq + 1),
                  precision::Type = ComplexF32, drop::Real = 1e-5, E = range(-0.2, 0.2; length = 4001), log::IO = stdout,
-                 kernel = Jackson(), interlayer::Symbol = DEFAULT_INTERLAYER, ahead::Int = 3)
+                 kernel = Jackson(), interlayer::Symbol = DEFAULT_INTERLAYER, ahead::Int = 3, directory = nothing)
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
     model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
     path = linecut(stack, Nq)
     s = 0.95 / B_H
     Ls = sort(collect(Float64, Ls))
-    @printf(log, "θ = %s, W = %.4f, L_ref = %.3f, P = %d, B_H = %.4f eV, %s, %s, drop %.0e eV\n",
-        string(θ), W, L_ref, P, B_H, kernel_text(kernel, s, P), precision, drop); flush(log)
-    println(log, "interlayer model: ", interlayer)
-    difference = zeros(length(Ls), length(momenta))
-    labels = zeros(Int, length(Ls) + 1, length(momenta))
-    seconds = zeros(length(Ls) + 1, length(momenta))
-    prepare(i) = reference_and_restrictions(model, path.q[i], W, L_ref, [(W, L) for L in Ls]; s, B_H, precision, drop)
-    next_prepared = prepared_ahead(prepare, momenta; ahead)   # Ĥ_q at (W, L_ref); the candidates are its submatrices
-    for (column, i) in enumerate(momenta)
-        prepared = next_prepared()
-        S, present, labels[end, column] = prepared.reference
-        F_ref, seconds[end, column] = gpu_ldos(S, present, s, P; E, kernel)
-        line = @sprintf("q %4d:", i)
-        for (row, L) in enumerate(Ls)
-            S, present, labels[row, column] = prepared.smaller[row]
-            F, seconds[row, column] = gpu_ldos(S, present, s, P; E, kernel)
-            difference[row, column] = relative_difference(F, F_ref)
-            line *= @sprintf(" L = %.2f: %.1e (%d labels, %.1f s);", L, difference[row, column], labels[row, column], seconds[row, column])
+    all(<(L_ref), Ls) || throw(ArgumentError("every L must be smaller than L_ref"))
+    if directory !== nothing
+        meta = sprint() do io
+            println(io, "theta ", join(θ, " ")); println(io, "W ", W); println(io, "P ", P); println(io, "B_H ", B_H)
+            println(io, "s ", s); println(io, "L_ref ", L_ref); println(io, "Ls ", join(Ls, " "))
+            println(io, "Nq ", Nq); println(io, "momenta ", join(momenta, " ")); println(io, "precision ", precision)
+            println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5")
+            interlayer_meta(io, interlayer)
         end
-        println(log, line * @sprintf(" L_ref: %d labels, %.1f s", labels[end, column], seconds[end, column])); flush(log)
+        claim_directory(directory, meta)
     end
-    return (; Ls, L_ref, momenta, difference, labels, seconds)
+    save(L, i, μ) = directory === nothing || write_moments(joinpath(directory, @sprintf("mu_L%.6f_q%04d.bin", L, i)), μ)
+    try
+        @printf(log, "θ = %s, W = %.4f, L_ref = %.3f, P = %d, B_H = %.4f eV, %s, %s, drop %.0e eV\n",
+            string(θ), W, L_ref, P, B_H, kernel_text(kernel, s, P), precision, drop); flush(log)
+        println(log, "interlayer model: ", interlayer)
+        difference = zeros(length(Ls), length(momenta))
+        labels = zeros(Int, length(Ls) + 1, length(momenta))
+        seconds = zeros(length(Ls) + 1, length(momenta))
+        prepare(i) = reference_and_restrictions(model, path.q[i], W, L_ref, [(W, L) for L in Ls]; s, B_H, precision, drop)
+        next_prepared = prepared_ahead(prepare, momenta; ahead)   # Ĥ_q at (W, L_ref); the candidates are its submatrices
+        for (column, i) in enumerate(momenta)
+            prepared = next_prepared()
+            S, present, labels[end, column] = prepared.reference
+            F_ref, seconds[end, column], μ = gpu_ldos(S, present, s, P; E, kernel)
+            save(L_ref, i, μ)
+            line = @sprintf("q %4d:", i)
+            for (row, L) in enumerate(Ls)
+                S, present, labels[row, column] = prepared.smaller[row]
+                F, seconds[row, column], μ = gpu_ldos(S, present, s, P; E, kernel)
+                save(L, i, μ)
+                difference[row, column] = relative_difference(F, F_ref)
+                line *= @sprintf(" L = %.2f: %.1e (%d labels, %.1f s);", L, difference[row, column], labels[row, column], seconds[row, column])
+            end
+            println(log, line * @sprintf(" L_ref: %d labels, %.1f s", labels[end, column], seconds[end, column])); flush(log)
+        end
+        return (; Ls, L_ref, momenta, difference, labels, seconds)
+    finally
+        directory === nothing || unlock_directory(directory)
+    end
 end
