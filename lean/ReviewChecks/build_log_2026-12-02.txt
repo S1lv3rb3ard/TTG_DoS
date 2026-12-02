@@ -1,0 +1,36 @@
+⚠ [2176/2179] Built DraftChecks (37s)
+warning: DraftChecks.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DraftChecks.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DraftChecks.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DraftChecks.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DraftChecks.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DraftChecks.lean: imports `Mathlib.Tactic.Abel` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DraftChecks.lean: imports `Mathlib.Analysis.Normed.Group.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DraftChecks.lean: imports `Mathlib.Algebra.Order.Floor.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: DraftChecks.lean:203:0: 'DraftChecks.hex_form_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:204:0: 'DraftChecks.nearest_valley' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:205:0: 'DraftChecks.moire_shift_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:206:0: 'DraftChecks.component_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:207:0: 'DraftChecks.component_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:208:0: 'DraftChecks.cell_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:209:0: 'DraftChecks.L_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:210:0: 'DraftChecks.NW_zero_set1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: DraftChecks.lean:211:0: 'DraftChecks.weights_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [2178/2179] Built ReviewChecks (38s)
+warning: ReviewChecks.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ReviewChecks.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ReviewChecks.lean: imports `Mathlib.Tactic.IntervalCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ReviewChecks.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ReviewChecks.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ReviewChecks.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ReviewChecks.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ReviewChecks.lean: imports `Mathlib.Analysis.SpecialFunctions.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: ReviewChecks.lean:91:0: 'shell_rule_nonneg_ne_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ReviewChecks.lean:92:0: 'shell_rule_int_four' depends on axioms: [propext, Quot.sound]
+info: ReviewChecks.lean:93:0: 'grid4_form_ge_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ReviewChecks.lean:94:0: 'grid4_form_ge_three'' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ReviewChecks.lean:95:0: 'printed_grid_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ReviewChecks.lean:96:0: 'gaussian_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ReviewChecks.lean:97:0: 'combes_thomas_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ReviewChecks.lean:98:0: 'erg_average_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2179 jobs).

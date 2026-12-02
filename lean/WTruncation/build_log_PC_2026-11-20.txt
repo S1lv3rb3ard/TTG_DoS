@@ -1,0 +1,49 @@
+⚠ [1747/1913] Replayed WTruncation.Rotation
+warning: WTruncation\Rotation.lean: imports `Mathlib.Analysis.Complex.Trigonometric` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Rotation.lean: imports `Mathlib.Topology.MetricSpace.HausdorffDistance` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1753/1913] Replayed WTruncation.Hexagonal
+warning: WTruncation\Hexagonal.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Hexagonal.lean: imports `Mathlib.Analysis.Real.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1998/2090] Replayed WTruncation.Count
+warning: WTruncation\Count.lean: imports `Mathlib.Algebra.Order.Floor.Semifield` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Count.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2000/2090] Replayed WTruncation.Eisenstein
+warning: WTruncation\Eisenstein.lean: imports `Mathlib.Analysis.Complex.Trigonometric` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Eisenstein.lean: imports `Mathlib.Analysis.Real.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Eisenstein.lean: imports `Mathlib.Tactic.IntervalCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Eisenstein.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2001/2090] Replayed WTruncation.Paths
+warning: WTruncation\Paths.lean: imports `Mathlib.Logic.Relation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2003/2090] Replayed WTruncation.Reduce
+warning: WTruncation\Reduce.lean: imports `Mathlib.Algebra.Order.Floor.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2007/2090] Replayed WTruncation.Blocks
+warning: WTruncation\Blocks.lean: imports `Mathlib.Tactic.NoncommRing` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Blocks.lean: imports `Mathlib.Tactic.Abel` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Blocks.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Blocks.lean: imports `Mathlib.Analysis.Normed.Ring.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Blocks.lean: imports `Mathlib.Algebra.BigOperators.Intervals` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2921/3103] Replayed WTruncation.Contour
+warning: WTruncation\Contour.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Contour.lean: imports `Mathlib.Analysis.Complex.RemovableSingularity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Contour.lean: imports `Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3092/3163] Replayed WTruncation.Resolvent
+warning: WTruncation\Resolvent.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Integral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Resolvent.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Resolvent.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3136/3163] Replayed WTruncation.Gaussian
+warning: WTruncation\Gaussian.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Gaussian.lean: imports `Mathlib.MeasureTheory.Group.Integral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3144/3163] Replayed WTruncation.Compression
+warning: WTruncation\Compression.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Compression.lean: imports `Mathlib.Analysis.Normed.Operator.Banach` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Compression.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Submodule` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3149/3163] Replayed WTruncation.Labels
+warning: WTruncation\Labels.lean: imports `Mathlib.Analysis.InnerProductSpace.l2Space` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3152/3163] Replayed WTruncation.Entry
+warning: WTruncation\Entry.lean: imports `Mathlib.Analysis.Real.Pi.Bounds` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: WTruncation\Entry.lean: imports `Mathlib.Analysis.Complex.ExponentialBounds` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3158/3163] Replayed WTruncation.Block
+warning: WTruncation\Block.lean: imports `Mathlib.Analysis.CStarAlgebra.Matrix` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3161/3163] Built WTruncation.Sharp (11s)
+✔ [3162/3163] Built WTruncation (10s)
+Build completed successfully (3163 jobs).

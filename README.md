@@ -60,6 +60,10 @@ examples/               drivers, see below
 test/runtests.jl        7392 tests; the GPU test set runs when CUDA.jl is installed and a GPU is found
 ```
 
+Outside the package, the repository holds `scripts/` (the scripts that produced the figures of the
+Results section, see `scripts/README.md`) and `lean/` (the Lean 4 verification of the W-truncation
+lemma and of the connectedness of the window, see `lean/README.md`).
+
 ## Installation
 
 Julia 1.10 or later. The package is not registered. It is the branch `julia` of the repository
