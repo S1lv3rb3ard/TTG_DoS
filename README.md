@@ -52,12 +52,17 @@ src/parameters.jl       ANGLE_SETS, triple_parameters (angle triples with their 
 src/kpm.jl              kernels Jackson, DeltaChebyshev and Gaussian, kpm_density, truncation_bound, chebyshev_moments (CPU), gpu_matrix (stub)
 src/sell.jl             reachable (rows the recurrence can reach), SlicedELL (storage for the GPU recurrence)
 src/dos.jl              Linecut, momentum_ldos, moire_dos, brillouin_dos
+src/continuum.jl        ContinuumModel (continuum model on the same windows), dirac_velocity, tunnelling
 src/posteriori.jl       a posteriori diagnostics of the truncation
 src/reference.jl        slow reference implementations used by the tests
 ext/UnrelaxedTTGCUDAExt.jl   gpu_matrix and chebyshev_moments on the GPU: kernel on SlicedELL, and CUSPARSE (loaded with CUDA.jl)
 examples/               drivers, see below
-test/runtests.jl        7377 tests; the GPU test set runs when CUDA.jl is installed and a GPU is found
+test/runtests.jl        7392 tests; the GPU test set runs when CUDA.jl is installed and a GPU is found
 ```
+
+Outside the package, the repository holds `scripts/` (the scripts that produced the figures of the
+Results section, see `scripts/README.md`) and `lean/` (the Lean 4 verification of the W-truncation
+lemma and of the connectedness of the window, see `lean/README.md`).
 
 ## Installation
 
@@ -379,6 +384,28 @@ files written by versions 0.2.0 and 0.3.0 are therefore reproduced to about 10�
 On 16 November 2026 the GPU moments were compared with the CPU ones on a window of 11 403 labels
 for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1.6 × 10⁻⁶ in `ComplexF32`.
 
+## Version 0.8.0: continuum model, density of states on the GPU, angle sets 5 and 6
+
+- `ContinuumModel(stack; v_F, ω₀, ω₁)` (`src/continuum.jl`) is the continuum model for the K valley
+  on the labels of a `Window`: rotated Dirac blocks at the shifted momentum of each label and the
+  three tunnelling matrices between the layer pairs 1–2 and 2–3. `hamiltonian` and
+  `spectral_bound` accept it in place of a `Model`. The default `v_F` is the Dirac velocity of
+  the tight-binding intralayer model (`dirac_velocity`); the defaults `ω₀ = 0.07` eV and
+  `ω₁ = 0.11` eV are not fitted to the tight-binding interlayer hopping. The test set compares
+  its lowest energies with the first-order Taylor expansion of the tight-binding model at a tenth
+  of the interlayer coupling (agreement to 0.5 meV).
+- `linecut_gpu` takes `θ = (θ₁, θ₂, θ₃)` (degrees, with `W` and `L`) in place of `set`, and
+  `continuum = true` (or a named tuple of `ContinuumModel` keywords) for the line cut of the
+  continuum model on the same windows.
+- `examples/moire_dos_gpu.jl`: `moire_dos_gpu(; set, W, L, N, P, directory)` computes the density
+  of states by the moiré-cell rule of `moire_dos`, with the windows and matrices built on the CPU
+  and the Chebyshev moments on the GPU; the summed moments of every grid point are written to the
+  folder, so a run can be stopped and resumed, and `moire_dos_from_directory` evaluates the DoS
+  afterwards with any kernel. The grids are nested: the points of N are among those of any
+  multiple of N.
+- `sweep_L` in `examples/choose_W.jl` takes `directory` and then stores the moments of every L.
+- `ANGLE_SETS` has two more triples: set 5 = (−0.7, 0, 1.4) and set 6 = (−1.1, 0, 1.1).
+
 ## Other examples
 
 | Script | Purpose |
@@ -390,6 +417,7 @@ for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1
 | `compare_kernels_linecut.jl` | Jackson against the Gaussian kernel on the stored moments of a line cut, with references from more moments if there are |
 | `kernel_argument.jl` | the arguments `eta=<η>` and `m=<order>` (delta-Chebyshev kernel) and `gauss=<ε>` (Gaussian kernel) of `ldos_linecut.jl`, `ldos_from_moments.jl`, `moire_dos.jl`, and `interlayer=<name>` of the CPU scripts |
 | `moire_dos.jl` | density of states by the moiré-cell rule (4.39) |
+| `moire_dos_gpu.jl` | the same rule with the moments computed on the GPU and stored per grid point (`moire_dos_gpu`, `moire_dos_from_directory`) |
 | `posteriori.jl` | a posteriori diagnostics of Lemma 4.4 |
 | `cross_check_relaxed.jl` | comparison with `RelaxedTTG.jl` at zero relaxation |
 | `compare_interlayer.jl` | Fang–Kaxiras against the analytic refit: transforms, ‖ΔĤ_q‖, LDoS of two line cuts |

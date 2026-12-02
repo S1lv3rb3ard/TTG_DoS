@@ -1,0 +1,8 @@
+/env/
+/runs/
+/figures/
+/*.log
+/*.out
+/*.err
+/check_dos_gpu/
+.lake/

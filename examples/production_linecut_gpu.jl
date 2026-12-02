@@ -21,7 +21,7 @@ using UnrelaxedTTG, CUDA, Printf, LinearAlgebra, SparseArrays
 include(joinpath(@__DIR__, "kernel_argument.jl"))            # interlayer_meta
 
 """
-    linecut_gpu(; set, P, Nq, directory, W, L, B_H, interlayer, ς, precision, drop, consumers, builders, queue, budget, log, cpu_workers) -> done
+    linecut_gpu(; set, θ, continuum, P, Nq, directory, W, L, B_H, interlayer, ς, precision, drop, consumers, builders, queue, budget, log, cpu_workers) -> done
 
 The Chebyshev moments of the momentum LDoS (4.36) along the path K₁–K₂–Γ₁₂–Γ₂₃–K₂–K₃
 (`linecut(stack, Nq)`, 5`Nq` + 1 momenta), with the recurrence of Section 4.5 on the GPU. For every
@@ -44,6 +44,11 @@ evaluates the same files with the delta-Chebyshev kernel of arXiv:2512.03149, an
 Keyword arguments:
 
 - `set`: the angle triple, see [`triple_parameters`](@ref).
+- `θ`: the three layer angles (degrees) in place of `set`; `W` and `L` must then be given.
+- `continuum`: `true`, or a named tuple of keyword arguments of [`ContinuumModel`](@ref) (`v_F`,
+  `ω₀`, `ω₁`), to compute the line cut of the continuum model of Appendix G on the same windows
+  instead of the tight-binding model; meta.txt gets the line `model continuum v_F … omega0 … omega1 …`
+  and `interlayer`, `ς` are not used.
 - `interlayer`: the interlayer model by name, `:analytic_refit_6_7` (default, the manuscript,
   `DEFAULT_INTERLAYER`), `:fang_kaxiras` or `:analytic_refit` (see `INTERLAYER_MODELS`), or a model
   object (e.g. an `AnalyticRefit` of higher order). A run with a refit gets the line
@@ -97,17 +102,29 @@ zeros is computed again (`moments_complete`).
 The Julia session must have several threads (`julia -t auto`); `using CUDA` must come before
 `include` of this file.
 """
-function linecut_gpu(; set::Int, P::Int, Nq::Int, directory::String, W = nothing, L = nothing, B_H = nothing,
+function linecut_gpu(; set::Int = 0, P::Int, Nq::Int, directory::String, W = nothing, L = nothing, B_H = nothing,
                      consumers::Int = 2, builders::Int = max(1, Threads.nthreads() - consumers - 1),
                      queue::Int = 6, budget::Real = Inf, log::IO = stdout, precision::Type = ComplexF64, drop::Real = 0.0, cpu_workers::Int = 0,
-                     interlayer::Union{Symbol,InterlayerModel} = DEFAULT_INTERLAYER, ς::Real = 0)
+                     interlayer::Union{Symbol,InterlayerModel} = DEFAULT_INTERLAYER, ς::Real = 0, θ = nothing,
+                     continuum = nothing)
     consumers ≥ 1 || throw(ArgumentError("consumers must be at least 1 (the GPU tasks); for a run on the CPU only use production_linecut.jl"))
-    θ, W₀, L₀ = triple_parameters(set)
+    if θ === nothing
+        θ, W₀, L₀ = triple_parameters(set)
+    else
+        (W === nothing || L === nothing) && throw(ArgumentError("with an explicit θ, give W and L"))
+        θ, W₀, L₀ = Tuple(Float64.(θ)), W, L
+    end
     W = Float64(something(W, W₀)); L = Float64(something(L, L₀))   # Float64, so that meta.txt does not depend on the spelling
     drop = Float64(drop); ς = Float64(ς)
     stack = Stack(1.42 * √3, θ)
-    model = interlayer isa Symbol ? Model(stack; τ = 8.5, δ = 6.5, ς, interlayer) :
-                                    Model(stack; τ = 8.5, δ = 6.5, ς, parameters = interlayer)
+    model = if continuum !== nothing
+        ς == 0 || throw(ArgumentError("ς applies to the tight-binding model only"))
+        ContinuumModel(stack; (continuum === true ? (;) : continuum)...)
+    elseif interlayer isa Symbol
+        Model(stack; τ = 8.5, δ = 6.5, ς, interlayer)
+    else
+        Model(stack; τ = 8.5, δ = 6.5, ς, parameters = interlayer)
+    end
     path = linecut(stack, Nq)
     δ_s = 0.05
     B_W, 𝔍 = spectral_bound(model, W)
@@ -117,7 +134,11 @@ function linecut_gpu(; set::Int, P::Int, Nq::Int, directory::String, W = nothing
         println(io, "theta ", join(θ, " ")); println(io, "W ", W); println(io, "L ", L); println(io, "P ", P)
         println(io, "Nq ", Nq); println(io, "B_H ", B_H); println(io, "J ", 𝔍); println(io, "delta_s ", δ_s); println(io, "s ", s)
         println(io, "precision ", precision); println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5"); println(io, "table I, Dirac shift E_D ", model.E_D)
-        interlayer_meta(io, interlayer)
+        if model isa ContinuumModel
+            println(io, "model continuum v_F ", model.v_F, " omega0 ", model.ω₀, " omega1 ", model.ω₁)
+        else
+            interlayer_meta(io, interlayer)
+        end
         ς > 0 && println(io, "varsigma ", ς)
         println(io, "ticks ", join(path.ticks, " ")); println(io, "arclength ", join(path.s, " "))
     end
@@ -135,7 +156,7 @@ function run_linecut(stack, model, path, W, L, s, B_H, P, directory, consumers, 
     file(i) = joinpath(directory, @sprintf("mu_%04d.bin", i))
     pending = [i for i in eachindex(path.q) if !moments_complete(file(i), P)]
     @printf(log, "%d of %d momenta to do; B_H = %.4f eV, ε_P = %.3f meV, %d builders, %d GPU tasks, interlayer %s\n", length(pending),
-        length(path.q), B_H, 1e3 * kpm_resolution(s, P), builders, consumers, interlayer_label(interlayer) * (ς > 0 ? ", ς = $ς Å" : "")); flush(log)
+        length(path.q), B_H, 1e3 * kpm_resolution(s, P), builders, consumers, (model isa ContinuumModel ? "none (continuum model)" : interlayer_label(interlayer)) * (ς > 0 ? ", ς = $ς Å" : "")); flush(log)
     start = time()
     todo = Channel{Int}(length(pending) + 1); foreach(i -> put!(todo, i), pending); close(todo)
     built = Channel{Tuple{Int,SlicedELL{precision,Vector{precision},Vector{Int32}},Vector{Int},Int}}(queue)

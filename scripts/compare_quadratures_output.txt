@@ -1,0 +1,37 @@
+UnrelaxedTTG 0.8.0, Julia 1.13.3, 20 threads, 1 December 2026
+
+=== Run with P = 300 ===
+B_W = 2.856243477093357 s = 0.33260469831051065 ε = 0.040087627748678696
+moire L=20 N=2: 4.7 s, nodes [109, 109, 109, 109, 31, 31], missing [0, 0, 0, 0, 0, 0], labels 2233, mass 0.034028
+moire L=20 N=4: 14.1 s, nodes [439, 439, 439, 439, 109, 109], missing [0, 0, 0, 0, 0, 0], labels 2233, mass 0.032685
+moire L=20 N=8: 72.7 s, nodes [1789, 1789, 1789, 1789, 439, 439], missing [0, 0, 0, 0, 0, 0], labels 2233, mass 0.033170
+bz L=20 N=120: 10.4 s, nodes [482, 482, 482], mass 0.033472
+bz L=20 N=240: 49.9 s, nodes [1910, 1910, 1910], mass 0.033160
+bz L=20 N=480: 177.3 s, nodes [7706, 7706, 7706], mass 0.033446
+moire L=20 N=16: 261.4 s, nodes [7159, 7159, 7159, 7159, 1789, 1789], missing [0, 0, 0, 0, 0, 0], labels 2233, mass 0.033385
+moire L=30 N=4: 77.3 s, nodes [439, 439, 439, 439, 109, 109], missing [0, 0, 0, 0, 0, 0], labels 5072, mass 0.032685
+(:moire, 20.0, 2) vs (:moire, 20.0, 16): 1.221e-01
+(:moire, 20.0, 4) vs (:moire, 20.0, 16): 2.390e-02
+(:moire, 20.0, 8) vs (:moire, 20.0, 16): 2.783e-04
+(:bz, 20.0, 120) vs (:bz, 20.0, 480): 4.833e-03
+(:bz, 20.0, 240) vs (:bz, 20.0, 480): 3.387e-04
+(:moire, 20.0, 16) vs (:bz, 20.0, 480): 8.003e-05
+(:moire, 20.0, 8) vs (:bz, 20.0, 480): 2.716e-04
+(:moire, 20.0, 4) vs (:bz, 20.0, 480): 2.389e-02
+(:moire, 20.0, 2) vs (:bz, 20.0, 480): 1.221e-01
+(:moire, 20.0, 16) vs (:bz, 20.0, 240): 3.462e-04
+(:moire, 30.0, 4) vs (:moire, 20.0, 4): 5.460e-07
+max ρ moire16 0.007504 bz480 0.007504; masses 0.033385 0.033446 disk 0.033351
+(the remaining queued runs, L = 30 at N = 8, 16 and T_N^W at L = 30 and at N = 960, were stopped)
+
+=== First run with P = 1200 (ε = 0.010021906937169674), L = 20; stopped before N = 480 finished ===
+moire L=20 N=2: 24.2 s, centres [109, 109, 109, 109, 31, 31], missing [0, 0, 0, 0, 0, 0], labels 2233
+moire L=20 N=4: 73.5 s, centres [439, 439, 439, 439, 109, 109], missing [0, 0, 0, 0, 0, 0], labels 2233
+moire L=20 N=8: 276.8 s, centres [1789, 1789, 1789, 1789, 439, 439], missing [0, 0, 0, 0, 0, 0], labels 2233
+bz L=20 N=120: 38.2 s, points [482, 482, 482]
+bz L=20 N=240: 147.1 s, points [1910, 1910, 1910]
+masses: moire 0.034028 0.032685 0.033170 (disk 0.03335098754185504)  bz 0.033472 0.033160
+max ρ: moire8 0.01367 bz240 0.01362
+moire: N2 vs N8 2.518e-01, N4 vs N8 8.662e-02
+bz: N120 vs N240 1.110e-01
+moire8 vs bz240 4.949e-02; moire4 vs bz240 7.797e-02; moire8 vs bz120 9.723e-02
