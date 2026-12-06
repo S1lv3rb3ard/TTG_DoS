@@ -51,7 +51,13 @@ end
         @test K̃ ≈ stack.K[t] + γ && valley == 1
         K̃, valley = nearest_dirac(stack, t, stack.K′[t] + γ + ζ)
         @test K̃ ≈ stack.K′[t] + γ && valley == -1
+        # restricted to one valley: the nearest point of that valley
+        K̃, valley = nearest_dirac(stack, t, stack.K[t] + γ + ζ; valley = -1)
+        @test valley == -1 && norm(K̃ - (stack.K[t] + γ + ζ)) ≈
+              minimum(norm(stack.K′[t] + stack.B[t] * SVector(a, b) - (stack.K[t] + γ + ζ)) for a in -6:6, b in -6:6)
+        @test nearest_dirac(stack, t, stack.K[t] + γ + ζ; valley = 1) == nearest_dirac(stack, t, stack.K[t] + γ + ζ)
     end
+    @test_throws ArgumentError nearest_dirac(stack, 1, stack.K[1]; valley = 0)
     lower, upper = connectedness_range(stack, 2)
     β₁₂, β₂₃ = dirac_separation(stack, 2, 1), dirac_separation(stack, 2, 3)
     @test lower ≈ β₁₂ + √3 / 2 * β₂₃
@@ -402,6 +408,14 @@ end
     negate(x) = Label(x.layer, -x.m)
     @test reversed.labels == sort(negate.(window.labels))
     @test reversed.valley == -window.valley
+    # the three layers use one valley: by default that of the nearest Dirac point, or the given one
+    @test all(==(window.valley[1]), window.valley)
+    for v in (1, -1)
+        w = Window(stack, q, 0.2, 3.5; valley = v)
+        @test w.valley == SVector(v, v, v)
+        @test all(t -> w.K̃[t] == nearest_dirac(stack, t, q; valley = v)[1], 1:3)
+    end
+    @test Window(stack, q, 0.2, 3.5; valley = window.valley[1]).labels == window.labels
     order = reduce(vcat, [collect(orbitals(reversed.index[negate(x)])) for x in window.labels])
     @test hamiltonian(model, reversed)[order, order] ≈ conj(H) atol = 1e-13
     # covariance (the shift identity behind Proposition 4.10): moving q by G_k = B_k m and
@@ -414,7 +428,7 @@ end
         @test haskey(wide.index, x_m)
         q′ = wide.q + stack.B[k] * m
         moved = sort([x.layer == k ? x : Label(x.layer, setindex(x.m, x.m[k] - m, k)) for x in wide.labels])
-        near = ntuple(t -> nearest_dirac(stack, t, q′), 3)
+        near = ntuple(t -> nearest_dirac(stack, t, q′; valley = wide.valley[1]), 3)     # the valley of `wide`
         shifted = Window(stack, q′, wide.W, wide.L, SVector(near[1][1], near[2][1], near[3][1]),
             SVector(near[1][2], near[2][2], near[3][2]), moved)
         @test maximum(norm, shifted.ζ) < 0.2 + 1e-12            # the relabelled set is the window at q′
@@ -738,6 +752,10 @@ end
     μ = reference_moments(result.s * H, start, P)
     @test result.μ[1, :] ≈ μ atol = 1e-10
     @test result.ldos[1, :] ≈ kpm_density(μ, result.s, E) / 6
+    # the average is over the zero-label orbitals present in the window
+    partial = momentum_ldos(model, [stack.K[1]], E; W = 0.05, L, P = 64)
+    @test 1 ≤ partial.present[1] ≤ 3
+    @test partial.ldos[1, :] ≈ kpm_density(partial.μ[1, :], partial.s, E) / (2partial.present[1])
     dense = sum(o -> gaussian_density(H, o, E, result.resolution), start) / 6
     @test norm(result.ldos[1, :] - dense) < 0.1 * norm(dense)
     @test result.resolution ≈ π / (result.s * P)

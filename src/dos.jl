@@ -86,7 +86,8 @@ momenta or a [`Linecut`](@ref)) and energies `E` (eV):
 
     D̂_P^{(τ,W,L)}(q, E) = (1/3) ∑_j (1/2) ∑_α [δ^P_KPM(E, Ĥ_q^{(τ,W,L)})]_{(0,jα),(0,jα)}.
 
-A zero label that is not in the window contributes zero (convention (4.10)).
+The average is over the zero-label orbitals in the window, all six when the three zero
+labels are in the window (as in the computations of the paper); if none is, the result is zero.
 The window is rebuilt for every q. The momenta are distributed over the
 available threads.
 
@@ -114,8 +115,8 @@ function momentum_ldos(model::Model{T}, q::AbstractVector, E; W, L, P::Integer, 
         μ[i, :] = chebyshev_moments(H̃, start, P)
         kpm_density!(view(ldos, i, :), view(μ, i, :), s, E, kernel)
         labels[i], present[i] = length(window), length(start) ÷ 2
+        present[i] > 0 && (ldos[i, :] ./= 2present[i])   # average over the zero-label orbitals present
     end
-    ldos ./= 6
     return (E = collect(E), q = collect(q), ldos = ldos, μ = μ, s = s, B_H = bound, kernel = kernel,
         resolution = kpm_resolution(s, P, kernel), labels = labels, present = present)
 end
@@ -187,7 +188,7 @@ function moire_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::Real 
         centre_count, skipped, window_size = zeros(Int, N^2), zeros(Int, N^2), zeros(Int, N^2)
         Threads.@threads for i in eachindex(grid)
             r = M * grid[i] / N
-            window = Window(stack, K̃ + r, Wⱼ, Lⱼ)
+            window = Window(stack, K̃ + r, Wⱼ, Lⱼ; valley)
             norm(window.K̃[j] - K̃) < 1e-9 * stack.Knorm ||
                 throw(ErrorException("the nearest Dirac point of layer $j to K̃ + r_n is not K̃"))
             m₀ = round.(Int, -(M⁻¹ * r))
@@ -243,7 +244,7 @@ function brillouin_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::R
         filter!(qᵢ -> norm(qᵢ - nearest_dirac(stack, j, qᵢ)[1]) < Wⱼ[j], q)
         moments = zeros(length(q), P)
         Threads.@threads for i in eachindex(q)
-            window = Window(stack, q[i], Wⱼ, Lⱼ)
+            window = Window(stack, q[i], Wⱼ, Lⱼ; valley = nearest_dirac(stack, j, q[i])[2])   # the valley of layer j
             z = zero_label(window, j)
             z > 0 || throw(ErrorException("the zero label of layer $j is not in the window at q = $(q[i])"))
             H̃ = scaled(hamiltonian(model, window), s, bound)

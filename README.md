@@ -101,9 +101,14 @@ H      = hamiltonian(model, window)                # sparse Ĥ_q^{(τ,W,L)}; lab
 
 E      = range(-0.2, 0.2; length = 401)
 B_H, _ = spectral_bound(model, 0.4742)
-result = momentum_ldos(model, linecut(stack, 60), E; W = 0.4742, L = 19.40, P = 2000, B_H)
+result = momentum_ldos(model, linecut(stack, 60), E; W = 0.4742, L = 19.40, P = 2000, B_H,
+                       kernel = Gaussian(0.009))   # Gaussian δ_ε of the manuscript, ε = 9 meV (P s ε ≈ 4)
 result.ldos                                        # momenta × energies, 1/eV
 ```
+
+All figures of the manuscript use the Gaussian kernel `Gaussian(ε)` with P the nearest integer to
+4/(sε); `Jackson()` is the default of the keyword `kernel` only for compatibility with earlier
+versions (see the next section).
 
 Start Julia with several threads (`julia -t auto`); the momenta are distributed over them.
 
@@ -112,7 +117,9 @@ Start Julia with several threads (`julia -t auto`); the momenta are distributed 
 The Chebyshev moments μ_n do not depend on how the density is regularised. `kpm_density`,
 `momentum_ldos`, `moire_dos` and `brillouin_dos` take the keyword `kernel`:
 
-- `kernel = Jackson()` (default): the kernel polynomial method of the manuscript, (4.33)–(4.36).
+- `kernel = Gaussian(ε)`: the Chebyshev series of the Gaussian δ_ε (Lemma 2.6 of the manuscript),
+  used for all figures of the manuscript, with P s ε ≈ 4.
+- `kernel = Jackson()` (default): the kernel polynomial method of the arXiv version, (4.33)–(4.36).
   Positive; the resolution ε_P = π/(sP) is set by the number of moments.
 - `kernel = DeltaChebyshev(η, m)`: the high-order regularized delta-Chebyshev method of Yi, Massatt,
   Horning, Luskin, Pixley and Kaye (arXiv:2512.03149). The δ-function is replaced by the rational

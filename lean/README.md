@@ -61,3 +61,51 @@ successfully, standard axioms only).
 Not formalized: Proposition 2.3 (the moiré-cell rule), Lemmas S2.1, S2.2 and S2.9, the proof of
 Theorem 2.14, the bounds for the N-, τ- and L-truncations and for the Chebyshev approximation.
 These are proved in the text only.
+
+## `DosProofs/`: the results of Sections 2 and S2 to S4
+
+50 files, 974 theorems. The library imports `WTruncation` from the neighboring folder (see
+`lakefile.toml`), so both folders are needed; run `lake exe cache get` and `lake build` in
+`DosProofs/`. `build_log_2026-12-06.txt` is the log of the build of 6 December 2026 (3326 jobs,
+completed successfully). `AxiomsDos.lean` prints the axioms of every theorem of the library;
+its output `axioms_2026-12-06.txt` ends with `DosProofs: 974 theorems checked` and an empty list
+of theorems with axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+
+Declaration index, with the numbers of the draft of 6 December 2026. The doc comments in the
+Lean files use the numbers of the draft of 4 December, in which the supplementary Lemmas S2.3 to
+S2.9 below were numbered S2.3 to S2.8 without the two new Lemmas S2.3 and S2.9 (for example,
+the resolvent bound, now Lemma S2.10, is called Lemma S2.8 there).
+
+| Result | Lean | File |
+|---|---|---|
+| Proposition 2.1 (momentum Hamiltonian) | `momentum_formula`, `momentum_unique`, `bloch_Hmat` | `BlochL2.lean`, `RealSpace.lean` |
+| Proposition 2.2 (reciprocal Hamiltonian) | `intertwine` | `Momentum.lean` |
+| Lemma 2.1 (ergodic inner product) | `tendsto_ergAvg`, `ergInner_unfold`, `ergInner_conj`, `ergInner_lin`, `ergInner_self_nonneg`, `unfold_eq_zero_of_ergInner` | `RecTrace.lean` |
+| Theorem 2.14 (equality of the traces) | `trace_eq_calT_eq_trace`, `trace_rec_eq_calT` | `RecTrace.lean` |
+| Corollary 2.1 (densities of states) | `dos_eq_calT` | `RecTrace.lean` |
+| Lemma 2.2 (N-discretization), general f and δ_ε | `errorN_contour_manuscript`, `errorN_calT_contour`, `errorN_manuscript`, `errorN_calT_gauss` | `ErrorNContour.lean`, `CellIntegral.lean`, `ErrorN.lean` |
+| Lemma 2.3 (τ-truncation) | `errorTau`, `errorTau_first` | `TightBinding.lean`, `GaussPert.lean` |
+| Lemma 2.4 (W-truncation) on the grid of the functional | see `WTruncation/` and `Cumulative.lean` | |
+| Lemma 2.5 (L-truncation) | `RModel.errorL_manuscript`, `RModel.errorL`, `RModel.errorL_entry` | `LError.lean` |
+| Lemma 2.6 (Chebyshev approximation) | `errorP`, `chebCoeff_tail_le_gaussian` | `ChebyshevApprox.lean`, `ChebyshevTail.lean` |
+| Proposition 2.3 (moiré-cell rule) | `RModel.moire_ii`, `zeta_shift`, `mem_window_shift`, `RModel.diag_cfc_window_cutoff_shift` | `Continuity.lean`, `Window.lean`, `ModelCovariance.lean` |
+| Theorem 2.16 (accumulated error) | `TBData.cumulative` | `Cumulative.lean` |
+| Lemma S2.1 (covariance) | `RModel.exists_unitary_conj_shift`, `RModel.diag_cfc_eq_zeroLab` | `ModelCovariance.lean`, `UnitaryCovariance.lean` |
+| Lemma S2.2 (character averages) | `character_average_tendsto_one`, `character_average_tendsto_zero` | `Characters.lean` |
+| Lemma S2.3 (trilayer ergodic average) | `tendsto_avg_periodic` | `RecTrace.lean` |
+| Lemma S2.7 (periodicity of f_jα) | `RModel.diag_cfc_periodic` | `ModelCovariance.lean` |
+| Lemma S2.8 and Corollary S2.2 (analytic extension) | `stripPeriodic_diag_contour`, `stripPeriodic_diag`, `stripFamily_Tc` | `ErrorNContour.lean`, `AnalyticModel.lean` |
+| Lemma S2.9 (finite range of the truncated matrix) | `Hopping.spread_sub_le`, `RModel.HW_range` | `LError.lean` |
+| Lemma S2.10 (decay of the resolvent) | `RModel.resolvent_decay_manuscript_dist`, `resolvent_entry_decay_dist` | `ResolventDist.lean` |
+| Finite propagation and (S2.90) in the proof of Lemma 2.5 | `pow_proj_apply`, `gauss_diag_proj_sub_le`, `chebCoeff_tail_le_exp` | `FinitePropagation.lean`, `ChebyshevAll.lean` |
+| Lemma S2.11 (lattice sums) | `lattice_tail_sum` | `LatticeTail.lean` |
+| Proposition S2.1 (Chebyshev tail) | `chebCoeff_tail_le` | `ChebyshevTail.lean` |
+| Theorem S4.1 (refit satisfies the assumptions) and the strip hypothesis (2.48) | `refitTable_realData`, `RefitParams.fam_fourier_decay`, `RefitParams.ext` | `Refit.lean`, `RefitExt.lean` |
+| Section S4: the Fang–Kaxiras transform does not decay exponentially | `FKParams.not_fourier_decay` | `FKDecay.lean` |
+| Lemma S4.1 and (A.17) (Hankel transforms of the refit) | `hankel_laguerre`, `hankel_refitV` | `Hankel.lean` |
+| Section S4: change of the density of states under the refit | `dos_sub_le` | `RefitDos.lean` |
+
+Remark 2.15 of the manuscript states the form in which each result is checked: in particular,
+the trilayer operators are built from tight-binding data with hexagonal layers rotated by the
+angles θ_j, Lemma 2.5 and Lemmas S2.9 and S2.10 are checked for one window radius
+W_1 = W_2 = W_3 = W, and Lemma 2.4 is checked for operators with the structure described above.

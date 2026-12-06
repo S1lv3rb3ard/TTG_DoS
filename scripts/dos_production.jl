@@ -15,7 +15,7 @@ include(joinpath(here, "examples", "moire_dos_gpu.jl"))
 const set, W, L, Nstar = parse(Int, ARGS[1]), parse(Float64, ARGS[2]), parse(Float64, ARGS[3]), parse(Int, ARGS[4])
 const ε = 0.0043
 const E = range(-0.2, 0.2; length = 4001)
-const runs = joinpath(here, "runs")
+const runs = mkpath(joinpath(here, "runs"))            # dir * ".log" below is written into runs before the run creates it
 logio = open(joinpath(here, "dos_production.log"), "a")
 say(x...) = (println(logio, x...); flush(logio))
 if length(ARGS) ≥ 5 && ARGS[5] == "wait"
