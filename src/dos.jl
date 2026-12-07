@@ -188,7 +188,7 @@ function moire_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::Real 
         centre_count, skipped, window_size = zeros(Int, N^2), zeros(Int, N^2), zeros(Int, N^2)
         Threads.@threads for i in eachindex(grid)
             r = M * grid[i] / N
-            window = Window(stack, K̃ + r, Wⱼ, Lⱼ; valley)
+            window = Window(stack, K̃ + r, Wⱼ, Lⱼ)
             norm(window.K̃[j] - K̃) < 1e-9 * stack.Knorm ||
                 throw(ErrorException("the nearest Dirac point of layer $j to K̃ + r_n is not K̃"))
             m₀ = round.(Int, -(M⁻¹ * r))
@@ -244,7 +244,7 @@ function brillouin_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::R
         filter!(qᵢ -> norm(qᵢ - nearest_dirac(stack, j, qᵢ)[1]) < Wⱼ[j], q)
         moments = zeros(length(q), P)
         Threads.@threads for i in eachindex(q)
-            window = Window(stack, q[i], Wⱼ, Lⱼ; valley = nearest_dirac(stack, j, q[i])[2])   # the valley of layer j
+            window = Window(stack, q[i], Wⱼ, Lⱼ)
             z = zero_label(window, j)
             z > 0 || throw(ErrorException("the zero label of layer $j is not in the window at q = $(q[i])"))
             H̃ = scaled(hamiltonian(model, window), s, bound)

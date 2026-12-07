@@ -408,13 +408,14 @@ end
     negate(x) = Label(x.layer, -x.m)
     @test reversed.labels == sort(negate.(window.labels))
     @test reversed.valley == -window.valley
-    # the three layers use one valley: by default that of the nearest Dirac point, or the given one
-    @test all(==(window.valley[1]), window.valley)
+    # by default each layer uses its own nearest Dirac point; with `valley`, the nearest point of that valley
+    @test all(t -> window.K̃[t] == nearest_dirac(stack, t, q)[1] && window.valley[t] == nearest_dirac(stack, t, q)[2], 1:3)
     for v in (1, -1)
         w = Window(stack, q, 0.2, 3.5; valley = v)
         @test w.valley == SVector(v, v, v)
         @test all(t -> w.K̃[t] == nearest_dirac(stack, t, q; valley = v)[1], 1:3)
     end
+    @test all(==(window.valley[1]), window.valley)       # q is near K_2: the three nearest points share a valley
     @test Window(stack, q, 0.2, 3.5; valley = window.valley[1]).labels == window.labels
     order = reduce(vcat, [collect(orbitals(reversed.index[negate(x)])) for x in window.labels])
     @test hamiltonian(model, reversed)[order, order] ≈ conj(H) atol = 1e-13
@@ -428,7 +429,7 @@ end
         @test haskey(wide.index, x_m)
         q′ = wide.q + stack.B[k] * m
         moved = sort([x.layer == k ? x : Label(x.layer, setindex(x.m, x.m[k] - m, k)) for x in wide.labels])
-        near = ntuple(t -> nearest_dirac(stack, t, q′; valley = wide.valley[1]), 3)     # the valley of `wide`
+        near = ntuple(t -> nearest_dirac(stack, t, q′), 3)
         shifted = Window(stack, q′, wide.W, wide.L, SVector(near[1][1], near[2][1], near[3][1]),
             SVector(near[1][2], near[2][2], near[3][2]), moved)
         @test maximum(norm, shifted.ζ) < 0.2 + 1e-12            # the relabelled set is the window at q′

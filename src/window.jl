@@ -69,12 +69,13 @@ direct enumeration, whether or not ‖q − K̃_t‖₂ < W_t, so it does not re
 connectedness of Theorem 4.3 and it contains the windows of layers whose zero
 label is outside ([`search_window`](@ref) is the breadth-first alternative).
 
-The three layers use the same valley (Section 2.3): `valley = 1` (K) or `valley = -1` (K′),
-or by default the valley of the Dirac point nearest to q over the three layers. For each
-layer t, K̃_t is the Dirac point of layer t in this valley nearest to q.
+For each layer t, K̃_t is the Dirac point of layer t nearest to q (eq. (2.58) of the paper).
+Under the condition (S1.14) of the paper, the three points lie in the same valley whenever
+q is within W_t of K_t or K′_t for some layer t. With `valley = 1` (K) or `valley = -1` (K′),
+K̃_t is instead the nearest Dirac point of layer t in that valley, for all three layers.
 
 Fields: `q`; `W`, `L`; `K̃[t]` and `valley[t]`, the Dirac point of layer
-t used for q and its valley (the same for the three layers); `labels` (sorted by layer, then integer coordinates);
+t used for q and its valley; `labels` (sorted by layer, then integer coordinates);
 `ζ[s]`, the shifted momentum of label s; `layers[t]`, the index range of layer
 t; `index`, the position of each label.
 """
@@ -100,11 +101,7 @@ function Window(stack::Stack{T}, q, W, L; valley::Union{Nothing,Integer} = nothi
     all(>(0), W) && all(isfinite, L) && all(>(0), L) ||
         throw(ArgumentError("W must be positive and L positive and finite"))
     all(<(stack.Knorm / 2), W) || throw(ArgumentError("W must be smaller than ½‖K‖₂ = $(stack.Knorm / 2) Å⁻¹"))
-    if valley === nothing                     # the valley of the Dirac point nearest to q, over the three layers
-        nearest = [nearest_dirac(stack, t, q) for t in 1:3]
-        valley = nearest[argmin([norm(q - K) for (K, _) in nearest])][2]
-    end
-    dirac = ntuple(t -> nearest_dirac(stack, t, q; valley), 3)
+    dirac = ntuple(t -> nearest_dirac(stack, t, q; valley), 3)   # valley = nothing: the nearest point of each layer
     K̃ = SVector{3,Vec2{T}}(dirac[1][1], dirac[2][1], dirac[3][1])
     valley = SVector{3,Int}(dirac[1][2], dirac[2][2], dirac[3][2])
     labels = Label[]
