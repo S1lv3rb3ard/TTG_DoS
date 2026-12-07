@@ -2,7 +2,7 @@
 #
 #   julia --project=. examples/ldos_from_moments.jl <directory> <output file> [P′] [Emax] [number of energies] [eta=<η>] [m=<order>] [gauss=<ε>]
 #
-# Without `eta=` or `gauss=` the Jackson kernel of the manuscript is used. With `eta=<η>` (eV) the same
+# Without `eta=` or `gauss=` the Jackson kernel of the arXiv version is used (the figures of the manuscript use `gauss=`). With `eta=<η>` (eV) the same
 # moments are evaluated with the delta-Chebyshev kernel of order m (default 6) of arXiv:2512.03149,
 # with `gauss=<ε>` (eV) with the Gaussian δ_ε expanded in Chebyshev polynomials; the header then also gives the largest value over the energies of `truncation_bound` (1/eV, for the
 # LDoS, i.e. for μ₀/6 = 1), the bound for the terms beyond P′ that are left out.

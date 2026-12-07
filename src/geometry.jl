@@ -75,25 +75,28 @@ The Dirac point K̃_t of layer `t` nearest to `q` (Section 4.3), among
 
     𝒦_t = (K_t + ℛ*_t) ∪ (K′_t + ℛ*_t),
 
-and its valley (+1 for K, −1 for K′). Ties are broken by a fixed rule: the K
+and its valley (+1 for K, −1 for K′). With `valley = 1` or `valley = -1`, only the points
+of that valley are considered. Ties are broken by a fixed rule: the K
 valley before the K′ valley, and within a valley the first point in the
 lexicographic order of the integer coordinates.
 """
-function nearest_dirac(stack::Stack{T}, t::Integer, q) where {T}
+function nearest_dirac(stack::Stack{T}, t::Integer, q; valley::Union{Nothing,Integer} = nothing) where {T}
+    valley === nothing || valley in (1, -1) || throw(ArgumentError("valley must be 1 (K), -1 (K′) or nothing"))
     B = stack.B[t]
     c = B \ Vec2{T}(q)
-    best, K̃, valley = T(Inf), zero(Vec2{T}), 0
+    best, K̃, found = T(Inf), zero(Vec2{T}), 0
     for (v, sign) in zip(VALLEY, (1, -1))
+        valley === nothing || sign == valley || continue
         n₀ = round.(Int, c - v)
         for d₁ in -1:1, d₂ in -1:1
             point = B * (n₀ + SVector(d₁, d₂) + v)
             distance = norm(Vec2{T}(q) - point)
             if distance < best
-                best, K̃, valley = distance, point, sign
+                best, K̃, found = distance, point, sign
             end
         end
     end
-    return K̃, valley
+    return K̃, found
 end
 
 """

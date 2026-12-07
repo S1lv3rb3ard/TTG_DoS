@@ -91,14 +91,15 @@ read_meta(directory) = Dict(split(line, ' '; limit = 2)[1] => (occursin(' ', lin
 """
     compare_linecuts(dir_FK, dir_R; E = range(-0.2, 0.2; length = 1001), output = nothing, log = stdout)
 
-Momentum LDoS F(q, E) (Jackson kernel, P moments) of two line cuts with the same parameters
+Momentum LDoS F(q, E) (P moments; by default the Gaussian kernel of the manuscript) of two line cuts with the same parameters
 except the interlayer model and with the same scale s; per momentum the relative difference
-max_E |F_R − F_FK| / max_E |F_FK| (5.2) and the largest absolute difference (1/eV). Writes a table
+max_E |F_R − F_FK| / max_E |F_FK| (5.2) and the largest absolute difference (1/eV), with the Gaussian kernel `Gaussian(ε)`,
+ε = 4/(sP), of the manuscript unless `kernel` is given. Writes a table
 to `output` if given: index, arc length, relative difference, absolute difference. Returns
 (; relative, absolute, arclength, F_FK, F_R).
 """
 function compare_linecuts(dir_FK::AbstractString, dir_R::AbstractString; E = range(-0.2, 0.2; length = 1001),
-                          output = nothing, log::IO = stdout)
+                          output = nothing, log::IO = stdout, kernel = nothing)
     m_FK, m_R = read_meta(dir_FK), read_meta(dir_R)
     get(m_FK, "interlayer", "fang_kaxiras") == "fang_kaxiras" || throw(ArgumentError("$dir_FK is not a Fang–Kaxiras run"))
     get(m_R, "interlayer", "fang_kaxiras") == "fang_kaxiras" && !haskey(m_R, "varsigma") &&
@@ -109,6 +110,8 @@ function compare_linecuts(dir_FK::AbstractString, dir_R::AbstractString; E = ran
             throw(ArgumentError("the runs differ in $key: $(get(m_FK, key, "(none)")) and $(get(m_R, key, "(none)"))"))
     end
     P = parse(Int, m_FK["P"]); s = parse(Float64, m_FK["s"])
+    # the Gaussian δ_ε of the manuscript with P s ε = 4 unless another kernel is given
+    kernel = kernel === nothing ? Gaussian(4 / (s * P)) : kernel
     ς_FK, ς_R = get(m_FK, "varsigma", "0"), get(m_R, "varsigma", "0")      # the regularization (2.13), Å
     @printf(log, "regularization length ς: %s Å (%s), %s Å (%s)\n", ς_FK, dir_FK, ς_R, dir_R)
     arclength = parse.(Float64, split(m_FK["arclength"]))
@@ -119,14 +122,14 @@ function compare_linecuts(dir_FK::AbstractString, dir_R::AbstractString; E = ran
     for i in 1:n
         a, b = (joinpath(d, @sprintf("mu_%04d.bin", i)) for d in (dir_FK, dir_R))
         moments_complete(a, P) && moments_complete(b, P) || continue
-        read!(a, μ); F_FK[i, :] = kpm_density(μ, s, E) ./ 6
-        read!(b, μ); F_R[i, :] = kpm_density(μ, s, E) ./ 6
+        read!(a, μ); F_FK[i, :] = kpm_density(μ, s, E; kernel) ./ 6
+        read!(b, μ); F_R[i, :] = kpm_density(μ, s, E; kernel) ./ 6
         absolute[i] = maximum(abs, F_R[i, :] .- F_FK[i, :])
         relative[i] = absolute[i] / maximum(abs, F_FK[i, :])
     end
     done = .!isnan.(relative)
-    @printf(log, "%d of %d momenta in both runs; ε_P = %.3f meV; relative difference (5.2): median %.2e, max %.2e (q %d); max |ΔF| = %.3f 1/eV\n",
-        count(done), n, 1e3 * kpm_resolution(s, P), sorted_median(relative[done]), maximum(relative[done]),
+    @printf(log, "%d of %d momenta in both runs; kernel %s, resolution %.3f meV; relative difference (5.2): median %.2e, max %.2e (q %d); max |ΔF| = %.3f 1/eV\n",
+        count(done), n, string(kernel), 1e3 * kpm_resolution(s, P, kernel), sorted_median(relative[done]), maximum(relative[done]),
         findmax(x -> isnan(x) ? -Inf : x, relative)[2], maximum(absolute[done]))
     if output !== nothing
         open(output, "w") do io

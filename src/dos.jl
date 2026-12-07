@@ -86,7 +86,8 @@ momenta or a [`Linecut`](@ref)) and energies `E` (eV):
 
     D̂_P^{(τ,W,L)}(q, E) = (1/3) ∑_j (1/2) ∑_α [δ^P_KPM(E, Ĥ_q^{(τ,W,L)})]_{(0,jα),(0,jα)}.
 
-A zero label that is not in the window contributes zero (convention (4.10)).
+The average is over the zero-label orbitals in the window, all six when the three zero
+labels are in the window (as in the computations of the paper); if none is, the result is zero.
 The window is rebuilt for every q. The momenta are distributed over the
 available threads.
 
@@ -114,8 +115,8 @@ function momentum_ldos(model::Model{T}, q::AbstractVector, E; W, L, P::Integer, 
         μ[i, :] = chebyshev_moments(H̃, start, P)
         kpm_density!(view(ldos, i, :), view(μ, i, :), s, E, kernel)
         labels[i], present[i] = length(window), length(start) ÷ 2
+        present[i] > 0 && (ldos[i, :] ./= 2present[i])   # average over the zero-label orbitals present
     end
-    ldos ./= 6
     return (E = collect(E), q = collect(q), ldos = ldos, μ = μ, s = s, B_H = bound, kernel = kernel,
         resolution = kpm_resolution(s, P, kernel), labels = labels, present = present)
 end

@@ -1,0 +1,557 @@
+⚠ [3133/3147] Built DosProofs.Assembly (22s)
+warning: DosProofs/Assembly.lean: imports `Mathlib.Analysis.Normed.Group.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Assembly.lean: imports `Mathlib.Analysis.Complex.Norm` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Assembly.lean: imports `Mathlib.Topology.MetricSpace.Pseudo.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Assembly.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Assembly.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3216/3236] Built DosProofs.Covariance (25s)
+warning: DosProofs/Covariance.lean: imports `Mathlib.Analysis.SpecialFunctions.Exp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Covariance.lean: imports `Mathlib.Topology.Algebra.InfiniteSum.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Covariance.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Covariance.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3217/3238] Built DosProofs.Trapezoid (23s)
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Analysis.SpecialFunctions.Complex.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Analysis.Normed.Group.InfiniteSum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Topology.Algebra.InfiniteSum.NatInt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Algebra.Field.GeomSum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Trapezoid.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3220/3238] Built DosProofs.Duhamel (24s)
+warning: DosProofs/Duhamel.lean: imports `Mathlib.Analysis.CStarAlgebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Duhamel.lean: imports `Mathlib.Analysis.CStarAlgebra.Classes` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Duhamel.lean: imports `Mathlib.Analysis.SpecialFunctions.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Duhamel.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3221/3238] Built DosProofs.Window (5.4s)
+⚠ [3222/3241] Built DosProofs.Characters (10s)
+warning: DosProofs/Characters.lean: imports `Mathlib.Analysis.SpecialFunctions.Complex.Log` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Characters.lean: imports `Mathlib.Analysis.SpecificLimits.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Characters.lean: imports `Mathlib.Data.Int.Interval` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Characters.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Characters.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Characters.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Characters.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3223/3248] Built DosProofs.Unfolding (11s)
+warning: DosProofs/Unfolding.lean: imports `Mathlib.MeasureTheory.Group.FundamentalDomain` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Unfolding.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Unfolding.lean: imports `Mathlib.MeasureTheory.Measure.Lebesgue.Complex` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Unfolding.lean: imports `Mathlib.MeasureTheory.Group.Integral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3225/3248] Built DosProofs.StrongCont (18s)
+warning: DosProofs/StrongCont.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/StrongCont.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/StrongCont.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/StrongCont.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/StrongCont.lean: imports `Mathlib.Analysis.InnerProductSpace.l2Space` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/StrongCont.lean: imports `Mathlib.Analysis.SpecialFunctions.Bernstein` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/StrongCont.lean: imports `Mathlib.Topology.ContinuousMap.Weierstrass` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3226/3248] Built DosProofs.UnitaryCovariance (15s)
+warning: DosProofs/UnitaryCovariance.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/UnitaryCovariance.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/UnitaryCovariance.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unique` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/UnitaryCovariance.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/UnitaryCovariance.lean: imports `Mathlib.Analysis.InnerProductSpace.l2Space` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/UnitaryCovariance.lean: imports `Mathlib.Analysis.InnerProductSpace.Adjoint` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/UnitaryCovariance.lean: imports `Mathlib.Algebra.Star.UnitaryStarAlgAut` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3230/3248] Built DosProofs.TrapezoidAnalytic (17s)
+warning: DosProofs/TrapezoidAnalytic.lean: imports `Mathlib.Analysis.Fourier.AddCircle` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/TrapezoidAnalytic.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3231/3248] Built DosProofs.LatticeTail (23s)
+warning: DosProofs/LatticeTail.lean: imports `Mathlib.MeasureTheory.Constructions.HaarToSphere` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/LatticeTail.lean: imports `Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/LatticeTail.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/LatticeTail.lean: imports `Mathlib.Analysis.SpecialFunctions.Exp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3233/3251] Built DosProofs.GaussianEllipse (14s)
+warning: DosProofs/GaussianEllipse.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussianEllipse.lean: imports `Mathlib.Analysis.SpecialFunctions.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussianEllipse.lean: imports `Mathlib.Analysis.SpecificLimits.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussianEllipse.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussianEllipse.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussianEllipse.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussianEllipse.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3234/3256] Built DosProofs.GaussPert (18s)
+warning: DosProofs/GaussPert.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussPert.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Integral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussPert.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussPert.lean: imports `Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussPert.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/GaussPert.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3240/3273] Built DosProofs.WindowOperator (12s)
+warning: DosProofs/WindowOperator.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3241/3273] Built DosProofs.Averaging (5.5s)
+warning: DosProofs/Averaging.lean: imports `Mathlib.Analysis.Normed.Group.Tannery` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3243/3273] Built DosProofs.SchurTest (6.4s)
+warning: DosProofs/SchurTest.lean: imports `Mathlib.Algebra.Order.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/SchurTest.lean: imports `Mathlib.Analysis.Complex.Norm` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/SchurTest.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/SchurTest.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/SchurTest.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3247/3281] Built DosProofs.MatrixOp (12s)
+warning: DosProofs/MatrixOp.lean: imports `Mathlib.Analysis.InnerProductSpace.l2Space` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3248/3281] Built DosProofs.CombesThomas (8.9s)
+⚠ [3249/3281] Built DosProofs.ChebyshevBound (21s)
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Analysis.Real.Pi.Bounds` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Analysis.Complex.ExponentialBounds` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Analysis.SpecialFunctions.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevBound.lean: imports `Mathlib.Tactic.GCongr` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3250/3281] Built WTruncation.Contour (11s)
+warning: ../WTruncation/WTruncation/Contour.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Contour.lean: imports `Mathlib.Analysis.Complex.RemovableSingularity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Contour.lean: imports `Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3251/3281] Built WTruncation.Gaussian (11s)
+warning: ../WTruncation/WTruncation/Gaussian.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Gaussian.lean: imports `Mathlib.MeasureTheory.Group.Integral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3252/3281] Built DosProofs.Model (11s)
+warning: DosProofs/Model.lean:105:0: automatically included section variable(s) unused in theorem `DosProofs.RModel.CH_nonneg`:
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3253/3281] Built WTruncation.Blocks (10s)
+warning: ../WTruncation/WTruncation/Blocks.lean: imports `Mathlib.Tactic.NoncommRing` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Blocks.lean: imports `Mathlib.Tactic.Abel` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Blocks.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Blocks.lean: imports `Mathlib.Analysis.Normed.Ring.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Blocks.lean: imports `Mathlib.Algebra.BigOperators.Intervals` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3254/3281] Built WTruncation.Resolvent (10s)
+warning: ../WTruncation/WTruncation/Resolvent.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Integral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Resolvent.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Resolvent.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3255/3281] Built DosProofs.ChebyshevTail (14s)
+warning: DosProofs/ChebyshevTail.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevTail.lean: imports `Mathlib.Analysis.SpecialFunctions.Integrals.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevTail.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3256/3285] Built DosProofs.Momentum (13s)
+warning: DosProofs/Momentum.lean:195:31: Unused tactic linter: `push_cast` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [3257/3285] Built DosProofs.ModelCovariance (17s)
+⚠ [3258/3285] Built DosProofs.AnalyticFamily (31s)
+warning: DosProofs/AnalyticFamily.lean: imports `Mathlib.Analysis.Complex.Liouville` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/AnalyticFamily.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/AnalyticFamily.lean: imports `Mathlib.Analysis.ODE.Gronwall` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/AnalyticFamily.lean:231:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: DosProofs/AnalyticFamily.lean:238:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: DosProofs/AnalyticFamily.lean:251:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: DosProofs/AnalyticFamily.lean:654:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: DosProofs/AnalyticFamily.lean:659:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: DosProofs/AnalyticFamily.lean:661:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+⚠ [3259/3287] Built WTruncation.Rotation (3.4s)
+warning: ../WTruncation/WTruncation/Rotation.lean: imports `Mathlib.Analysis.Complex.Trigonometric` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Rotation.lean: imports `Mathlib.Topology.MetricSpace.HausdorffDistance` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3260/3291] Built DosProofs.TightBinding (19s)
+⚠ [3261/3297] Built DosProofs.ChebyshevSeries (7.1s)
+warning: DosProofs/ChebyshevSeries.lean: imports `Mathlib.Analysis.Fourier.AddCircle` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3263/3297] Built WTruncation.ContourBound (13s)
+✔ [3264/3300] Built WTruncation.Hop (3.6s)
+⚠ [3265/3300] Built WTruncation.Count (6.4s)
+warning: ../WTruncation/WTruncation/Count.lean: imports `Mathlib.Algebra.Order.Floor.Semifield` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Count.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3266/3300] Built DosProofs.ContourFamily (13s)
+warning: DosProofs/ContourFamily.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ContourFamily.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3267/3300] Built DosProofs.ContourShift (8.9s)
+warning: DosProofs/ContourShift.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ContourShift.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ContourShift.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ContourShift.lean: imports `Mathlib.MeasureTheory.Integral.Prod` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3268/3302] Built DosProofs.Continuity (20s)
+✔ [3270/3302] Built WTruncation.Cone (4.9s)
+⚠ [3272/3302] Built DosProofs.ChebyshevApprox (21s)
+warning: DosProofs/ChebyshevApprox.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/ChebyshevApprox.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3273/3306] Built WTruncation.Compression (14s)
+warning: ../WTruncation/WTruncation/Compression.lean: imports `Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Compression.lean: imports `Mathlib.Analysis.Normed.Operator.Banach` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Compression.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Submodule` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3275/3306] Built WTruncation.Rings (6.6s)
+⚠ [3277/3317] Built WTruncation.Hexagonal (9.6s)
+warning: ../WTruncation/WTruncation/Hexagonal.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Hexagonal.lean: imports `Mathlib.Analysis.Real.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3287/3317] Built DosProofs.AnalyticModel (11s)
+warning: DosProofs/AnalyticModel.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/AnalyticModel.lean:225:24: Variable name `t` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _t
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: DosProofs/AnalyticModel.lean:280:0: automatically included section variable(s) unused in theorem `DosProofs.TBData.Ext.ρm_pos`:
+  [Fintype ι]
+  [Fintype A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [Fintype A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DosProofs/AnalyticModel.lean:304:0: automatically included section variable(s) unused in theorem `DosProofs.TBData.cHop_entry_real`:
+  [Fintype A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DosProofs/AnalyticModel.lean:319:0: automatically included section variable(s) unused in theorem `DosProofs.TBData.cHop_entry_add_one`:
+  [Fintype A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DosProofs/AnalyticModel.lean:367:0: automatically included section variable(s) unused in theorem `DosProofs.TBData.Ext.Fmaj_nonneg`:
+  [Fintype A]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype A] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DosProofs/AnalyticModel.lean:372:0: automatically included section variable(s) unused in theorem `DosProofs.TBData.Ext.Fmaj_sum_le`:
+  [Fintype A]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype A] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [3288/3317] Built DosProofs.ErrorN (9.3s)
+✔ [3289/3317] Built DosProofs.ChebyshevAll (18s)
+✔ [3290/3317] Built DosProofs.ErrorNContour (8.9s)
+✔ [3291/3317] Built WTruncation.RingChain (22s)
+⚠ [3292/3317] Built DosProofs.CellIntegral (5.7s)
+warning: DosProofs/CellIntegral.lean: imports `Mathlib.MeasureTheory.Function.Jacobian` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/CellIntegral.lean: imports `Mathlib.MeasureTheory.Measure.Lebesgue.Complex` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/CellIntegral.lean: imports `Mathlib.MeasureTheory.Integral.Prod` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3293/3317] Built WTruncation.Labels (6.0s)
+warning: ../WTruncation/WTruncation/Labels.lean: imports `Mathlib.Analysis.InnerProductSpace.l2Space` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3294/3317] Built DosProofs.FinitePropagation (14s)
+⚠ [3295/3317] Built DosProofs.Poisson2D (7.0s)
+warning: DosProofs/Poisson2D.lean: imports `Mathlib.Analysis.Fourier.AddCircleMulti` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Poisson2D.lean: imports `Mathlib.MeasureTheory.Group.FundamentalDomain` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3296/3317] Built DosProofs.LError (9.4s)
+warning: DosProofs/LError.lean:63:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/LError.lean:68:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:69:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:71:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/LError.lean:100:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/LError.lean:100:28: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:102:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:102:30: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/LError.lean:103:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:103:30: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:106:36: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: DosProofs/LError.lean:113:35: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/LError.lean:113:47: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:117:37: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:117:49: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/LError.lean:120:37: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:120:49: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:122:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:144:56: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/LError.lean:162:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/LError.lean:166:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [3297/3317] Built WTruncation.Entry (14s)
+warning: ../WTruncation/WTruncation/Entry.lean: imports `Mathlib.Analysis.Real.Pi.Bounds` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ../WTruncation/WTruncation/Entry.lean: imports `Mathlib.Analysis.Complex.ExponentialBounds` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3298/3317] Built DosProofs.ResolventDecay (12s)
+warning: DosProofs/ResolventDecay.lean:310:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/ResolventDecay.lean:312:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [3299/3317] Built WTruncation.Concrete (8.8s)
+✔ [3300/3317] Built WTruncation.Gap (6.0s)
+✔ [3301/3317] Built WTruncation.Zone (6.9s)
+✔ [3302/3317] Built DosProofs.ResolventDist (9.5s)
+⚠ [3303/3317] Built WTruncation.Block (7.5s)
+warning: ../WTruncation/WTruncation/Block.lean: imports `Mathlib.Analysis.CStarAlgebra.Matrix` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3304/3317] Built DosProofs.RealSpace (34s)
+warning: DosProofs/RealSpace.lean:604:15: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [3305/3317] Built WTruncation.Lemma (6.6s)
+✔ [3306/3317] Built WTruncation.Sharp (9.5s)
+⚠ [3307/3317] Built DosProofs.RealTrace (14s)
+warning: DosProofs/RealTrace.lean:553:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: DosProofs/RealTrace.lean:845:4: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [3308/3317] Built DosProofs.Refit (16s)
+warning: DosProofs/Refit.lean: imports `Mathlib.Analysis.Analytic.OfScalars` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Refit.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Series` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Refit.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Refit.lean: imports `Mathlib.MeasureTheory.Measure.Lebesgue.Complex` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Refit.lean: imports `Mathlib.Analysis.Calculus.FDeriv.Analytic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3309/3317] Built DosProofs.RefitDos (5.6s)
+⚠ [3310/3317] Built DosProofs.BlochL2 (14s)
+warning: DosProofs/BlochL2.lean: imports `Mathlib.Analysis.Fourier.AddCircleMulti` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/BlochL2.lean: imports `Mathlib.Topology.Algebra.InfiniteSum.ContinuousEval` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3311/3317] Built DosProofs.FKDecay (18s)
+warning: DosProofs/FKDecay.lean: imports `Mathlib.Analysis.Fourier.Inversion` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/FKDecay.lean: imports `Mathlib.Analysis.Fourier.FourierTransformDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/FKDecay.lean: imports `Mathlib.Analysis.SpecialFunctions.JapaneseBracket` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/FKDecay.lean: imports `Mathlib.LinearAlgebra.Complex.FiniteDimensional` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/FKDecay.lean: imports `Mathlib.Analysis.Calculus.TangentCone.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3312/3317] Built DosProofs.Hankel (22s)
+warning: DosProofs/Hankel.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Hankel.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Hankel.lean: imports `Mathlib.Analysis.SpecialFunctions.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: DosProofs/Hankel.lean: imports `Mathlib.Data.Nat.Choose.Central` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3313/3317] Built DosProofs.RecTrace (26s)
+warning: DosProofs/RecTrace.lean:184:6: This simp argument is unused:
+  zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Prod.smul_mk, smul_eq_mul, mul_one, mul_zero, Prod.fst_add, Prod.snd_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: DosProofs/RecTrace.lean:353:17: Variable name `hB` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hB
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: DosProofs/RecTrace.lean:1387:67: Variable name `hε` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hε
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [3314/3317] Built DosProofs.RefitExt (8.2s)
+⚠ [3315/3317] Built DosProofs.Cumulative (11s)
+warning: DosProofs/Cumulative.lean:113:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:113:25: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:114:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:114:30: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:122:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:122:25: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:123:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:123:30: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:130:6: `ContinuousLinearMap.add_apply` has been deprecated: Use `add_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.add_apply` to `add_apply x`).
+
+Hint: Replace the deprecated name:
+  C̵o̵n̵t̵i̵n̵u̵o̵u̵s̵L̵i̵n̵e̵a̵r̵M̵a̵p̵.̵a̵d̵d̵_̵a̵p̵p̵l̵y̵a̲d̲d̲_̲a̲p̲p̲l̲y̲
+warning: DosProofs/Cumulative.lean:196:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:201:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:201:21: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:202:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:208:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:210:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:212:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:214:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:226:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:232:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:234:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:236:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:238:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:242:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:269:8: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:311:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:311:39: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:311:68: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:317:30: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:578:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:578:22: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: DosProofs/Cumulative.lean:581:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: DosProofs/Cumulative.lean:581:22: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [3316/3317] Built DosProofs (4.6s)
+Build completed successfully (3317 jobs).
+exit 0

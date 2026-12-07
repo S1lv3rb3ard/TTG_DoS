@@ -1,0 +1,15 @@
+name = "DosProofs"
+defaultTargets = ["DosProofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+# The library DosProofs imports the W-truncation library of the neighboring folder.
+[[lean_lib]]
+name = "WTruncation"
+srcDir = "../WTruncation"
+
+[[lean_lib]]
+name = "DosProofs"
