@@ -2,7 +2,8 @@
 
 These scripts produced the figures and tables of Section 3 of the manuscript (draft of
 1 December 2026) with UnrelaxedTTG.jl 0.8.0 on one NVIDIA RTX 3080 (10 GB). All use the refit
-(6, 7) of the interlayer hopping, τ = 8.5, δ = 6.5, the Gaussian kernel with P s ε = 4, and,
+(6, 7) of the interlayer hopping, τ = 8.5, δ = 6.5 (version 0.8.0; from version 0.9.0 the scripts use
+`CUTOFF`, τ = 8.5, δ = 1), the Gaussian kernel with P s ε = 4, and,
 on the GPU, `ComplexF32` with entries of modulus at most 1e-5 eV removed.
 
 Run them from the repository root. They expect

@@ -13,7 +13,7 @@ include(joinpath(@__DIR__, "kernel_argument.jl"))         # interlayer_argument!
 interlayer = interlayer_argument!(ARGS)
 println("interlayer model: ", interlayer)
 stack = Stack(1.42 * √3, (-1.4, 0.0, 2.8))
-model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+model = Model(stack; CUTOFF..., interlayer)
 q = stack.K[2]
 Σ, ε, η = (-0.1, 0.1), 0.05, 0.3
 L = 8.0

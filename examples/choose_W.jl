@@ -173,7 +173,7 @@ function run_choose_W(; set::Int, L::Real, P::Int, candidates, W_ref::Real, Nq::
                   interlayer::Symbol = DEFAULT_INTERLAYER, ahead::Int = 3)
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
-    model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+    model = Model(stack; CUTOFF..., interlayer)
     path = linecut(stack, Nq)
     B_H, _ = spectral_bound(model, W_ref)
     s = 0.95 / B_H
@@ -190,7 +190,7 @@ function run_choose_W(; set::Int, L::Real, P::Int, candidates, W_ref::Real, Nq::
             println(io, "theta ", join(θ, " ")); println(io, "L ", L); println(io, "P ", P); println(io, "B_H ", B_H)
             println(io, "s ", s); println(io, "W_ref ", W_ref); println(io, "candidates ", join(Ws, " "))
             println(io, "Nq ", Nq); println(io, "momenta ", join(momenta, " ")); println(io, "precision ", precision)
-            println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5")
+            println(io, "drop_eV ", drop); println(io, "tau ", CUTOFF.τ); println(io, "delta ", CUTOFF.δ)
             interlayer_meta(io, interlayer)
         end
         claim_directory(directory, meta; lock = false)   # locked by choose_W; throws if the folder holds moments of other parameters
@@ -255,7 +255,7 @@ function sweep_L(; set::Int, W::Real, Ls, L_ref::Real, P::Int, B_H::Real, Nq::In
                  kernel = nothing, interlayer::Symbol = DEFAULT_INTERLAYER, ahead::Int = 3, directory = nothing)
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
-    model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+    model = Model(stack; CUTOFF..., interlayer)
     path = linecut(stack, Nq)
     s = 0.95 / B_H
     Ls = sort(collect(Float64, Ls))
@@ -265,7 +265,7 @@ function sweep_L(; set::Int, W::Real, Ls, L_ref::Real, P::Int, B_H::Real, Nq::In
             println(io, "theta ", join(θ, " ")); println(io, "W ", W); println(io, "P ", P); println(io, "B_H ", B_H)
             println(io, "s ", s); println(io, "L_ref ", L_ref); println(io, "Ls ", join(Ls, " "))
             println(io, "Nq ", Nq); println(io, "momenta ", join(momenta, " ")); println(io, "precision ", precision)
-            println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5")
+            println(io, "drop_eV ", drop); println(io, "tau ", CUTOFF.τ); println(io, "delta ", CUTOFF.δ)
             interlayer_meta(io, interlayer)
         end
         claim_directory(directory, meta)

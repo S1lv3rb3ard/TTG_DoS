@@ -28,7 +28,7 @@ if length(ARGS) ≥ 4
 end
 
 stack = Stack(1.42 * √3, θ)
-model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+model = Model(stack; CUTOFF..., interlayer)
 path = linecut(stack, 2)                                   # vertices and segment midpoints
 points = path.q[1:end-1]                                   # K₁, ·, K₂, ·, Γ₁₂, ·, Γ₂₃, ·, K₂, · (K₃ is the 11th)
 push!(points, path.q[end]); deleteat!(points, 9)           # drop the second K₂

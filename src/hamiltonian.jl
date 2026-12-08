@@ -2,6 +2,19 @@
 # and Sections 4.2–4.4).
 
 """
+    CUTOFF
+
+The cutoff of the interlayer hopping in the computations of the manuscript, `(τ = 8.5, δ = 1.0)`
+(Å⁻¹), for `Model(stack; CUTOFF...)`. The cutoff function g_τ equals 1 for ‖p‖₂ ≤ τ − δ = 7.5, so
+that the momentum transfers up to √19 ‖K‖₂ = 7.42 Å⁻¹ are kept in full. Until version 0.8 the
+drivers used δ = 6.5, for which g_τ < 1 from 2 Å⁻¹ on: the momentum LDoS of θ = (−1.4°, 0°, 2.8°)
+(W = 0.40, L = 47.375, ε = 2.2 meV) then differs from that of τ = 14.5 by 3 × 10⁻³ to 6 × 10⁻³
+of its maximum, and by 4 × 10⁻⁷ with δ = 1, with the same number of matrix entries (check of
+8 December 2026).
+"""
+const CUTOFF = (τ = 8.5, δ = 1.0)
+
+"""
     Model(stack; τ, δ, table = :I, shift = true, ς = 0, parameters = ANALYTIC_REFIT_6_7, hankel = (;))
     Model(stack; τ, δ, interlayer = :fang_kaxiras, …)
 

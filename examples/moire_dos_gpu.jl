@@ -80,7 +80,7 @@ function moire_dos_gpu(; set::Int = 0, θ = nothing, W, L, N::Int, P::Int, direc
         layer2::Int = 1)
     θ = θ === nothing ? triple_parameters(set)[1] : Tuple(Float64.(θ))
     stack = Stack(1.42 * √3, θ)
-    model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+    model = Model(stack; CUTOFF..., interlayer)
     Wⱼ, Lⱼ = triple(Float64, W), triple(Float64, L)
     for j in 1:3
         M, k = moire_cell(stack, j; layer2)
@@ -95,7 +95,7 @@ function moire_dos_gpu(; set::Int = 0, θ = nothing, W, L, N::Int, P::Int, direc
     meta = sprint() do io
         println(io, "theta ", join(θ, " ")); println(io, "W ", join(Wⱼ, " ")); println(io, "L ", join(Lⱼ, " "))
         println(io, "N ", N); println(io, "P ", P); println(io, "B_H ", B_H); println(io, "delta_s ", δ_s); println(io, "s ", s)
-        println(io, "precision ", precision); println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5")
+        println(io, "precision ", precision); println(io, "drop_eV ", drop); println(io, "tau ", CUTOFF.τ); println(io, "delta ", CUTOFF.δ)
         println(io, "layer2 ", layer2)
         interlayer_meta(io, interlayer)
     end

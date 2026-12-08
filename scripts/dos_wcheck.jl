@@ -20,7 +20,7 @@ const E = range(-0.2, 0.2; length = 4001)
 const runs = joinpath(here, "runs")
 θ = triple_parameters(set)[1]
 stack = Stack(1.42 * √3, θ)
-model = Model(stack; τ = 8.5, δ = 6.5)
+model = Model(stack; CUTOFF...)
 B_H = spectral_bound(model, maximum(Ws))[1]
 s = 0.95 / B_H
 P = round(Int, 4 / (s * ε))

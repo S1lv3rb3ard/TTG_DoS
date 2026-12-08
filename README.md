@@ -94,7 +94,7 @@ The GPU path was run with Julia 1.13.3 and CUDA.jl 6.5.1 on an NVIDIA RTX 3080 (
 using UnrelaxedTTG
 
 stack  = Stack(1.42√3, (-1.4, 0.0, 2.8))          # lattice constant (Å), layer angles (degrees)
-model  = Model(stack; τ = 8.5, δ = 6.5)            # cutoff g_τ of the interlayer hopping (Å⁻¹)
+model  = Model(stack; CUTOFF...)                  # cutoff g_τ of the interlayer hopping: τ = 8.5, δ = 1 (Å⁻¹)
 q      = stack.K[2]
 window = Window(stack, q, 0.4742, 19.40)           # W, L (Å⁻¹)
 H      = hamiltonian(model, window)                # sparse Ĥ_q^{(τ,W,L)}; label s ↦ rows 2s − 1 (A), 2s (B)
@@ -248,8 +248,8 @@ coefficients, and `linecut_gpu(…; interlayer = AnalyticRefit(…))` accepts a 
 meta.txt then holds the object with all parameters.
 
 ```julia
-model  = Model(stack; τ = 8.5, δ = 6.5)                              # refit (6, 7), the default
-FK     = Model(stack; τ = 8.5, δ = 6.5, interlayer = :fang_kaxiras)   # or parameters = FANG_KAXIRAS
+model  = Model(stack; CUTOFF...)                                    # refit (6, 7), the default
+FK     = Model(stack; CUTOFF..., interlayer = :fang_kaxiras)         # or parameters = FANG_KAXIRAS
 model.interlayer                                                     # the radial model in use
 ```
 
@@ -403,7 +403,7 @@ for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1
   three tunnelling matrices between the layer pairs 1–2 and 2–3. `hamiltonian` and
   `spectral_bound` accept it in place of a `Model`. The default `v_F` is the Dirac velocity of
   the tight-binding intralayer model (`dirac_velocity`); the defaults `ω₀ = 0.07` eV and
-  `ω₁ = 0.11` eV are not fitted to the tight-binding interlayer hopping. The test set compares
+  `ω₁ = 0.11` eV are not fitted to the tight-binding interlayer hopping (changed in 0.9.0, see below). The test set compares
   its lowest energies with the first-order Taylor expansion of the tight-binding model at a tenth
   of the interlayer coupling (agreement to 0.5 meV).
 - `linecut_gpu` takes `θ = (θ₁, θ₂, θ₃)` (degrees, with `W` and `L`) in place of `set`, and
@@ -431,6 +431,21 @@ for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1
 - Example scripts: without `gauss=`, `eta=` or `jackson` on the command line the default kernel is
   used; the new argument `jackson` selects the Jackson kernel. `choose_W`, `sweep_L`, `gpu_ldos`
   and `moire_dos_from_directory` have the same default.
+
+- **The continuum model had the sign of its Dirac block reversed.** `hamiltonian(::ContinuumModel, window)`
+  was −D H D of the first-order Taylor expansion H of the tight-binding model (D = ±1 on the
+  layers), so every continuum spectrum and momentum LDoS computed with versions up to 0.8 is that
+  of the corrected model with E replaced by −E (for stored moments: μ_n ↦ (−1)ⁿ μ_n). The block is
+  now `v_F [0 e^{−iθ}(ζ₁ + iζ₂); e^{iθ}(ζ₁ − iζ₂) 0]`. A new test compares the whole spectrum and
+  the LDoS with the Taylor expansion at full coupling; the earlier test (twelve levels nearest to
+  zero at a tenth of the coupling) could not see the mirror.
+- `ContinuumModel` defaults to ω₀ = ω₁ = 0.104 eV, fitted to the first shell of the tight-binding
+  interlayer coupling (before: 0.07 and 0.11 eV, which a rigid tight-binding model does not give).
+- `CUTOFF = (τ = 8.5, δ = 1.0)` is the cutoff of the manuscript, and the example and figure scripts
+  use it in place of δ = 6.5. With δ = 6.5 the cutoff function is below 1 from 2 Å⁻¹ on, and the
+  LDoS differs from that of τ = 14.5 by 3 × 10⁻³ to 6 × 10⁻³ of its maximum; with δ = 1 the
+  difference is 4 × 10⁻⁷ and the matrices have the same number of entries. `meta.txt` records the
+  cutoff, so folders of earlier runs are not continued by mistake.
 
 ## Other examples
 

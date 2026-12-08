@@ -69,7 +69,7 @@ end
 for set in (isempty(args) ? (1, 2, 5) : parse.(Int, args))
     p = PLAN[set]
     θ = triple_parameters(set)[1]
-    model = Model(Stack(1.42 * √3, θ); τ = 8.5, δ = 6.5)
+    model = Model(Stack(1.42 * √3, θ); CUTOFF...)
     B_H = spectral_bound(model, p.W_ref)[1]
     s = 0.95 / B_H
     P = round(Int, 4 / (s * ε))

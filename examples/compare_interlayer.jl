@@ -50,8 +50,8 @@ function compare_models(; set::Int, W::Real, L::Real, momenta = 1:60:301, Nq::In
                         refit::InterlayerModel = ANALYTIC_REFIT_6_7, ς::Real = 0)
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
-    FK = Model(stack; τ = 8.5, δ = 6.5, parameters = FANG_KAXIRAS)
-    R = Model(stack; τ = 8.5, δ = 6.5, parameters = refit, ς)
+    FK = Model(stack; CUTOFF..., parameters = FANG_KAXIRAS)
+    R = Model(stack; CUTOFF..., parameters = refit, ς)
     ρ = range(0, 8.5; length = 8501)
     ℋ_FK = hankel.(Ref(FK.ĥ), ρ)
     ℋ_R = hankel.(Ref(R.ĥ), ρ)

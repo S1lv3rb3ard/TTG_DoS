@@ -455,9 +455,16 @@ end
     end
 end
 
+@testset "cutoff of the manuscript" begin
+    @test CUTOFF == (τ = 8.5, δ = 1.0)
+    @test momentum_cutoff(sqrt(19) * stack.Knorm, CUTOFF.τ, CUTOFF.δ) == 1       # shells up to √19 ‖K‖₂ in full
+    @test Model(stack; CUTOFF...).δ == 1.0
+end
+
 @testset "continuum model (Appendix G)" begin
     st = stack
-    cm = ContinuumModel(st)
+    cm = ContinuumModel(st; ω₀ = 0.07, ω₁ = 0.11)
+    @test ContinuumModel(st).ω₀ == ContinuumModel(st).ω₁ == 0.104          # the fitted default
     @test cm.v_F ≈ dirac_velocity(Shells(st.a), st)
     @test 5.0 < cm.v_F < 6.0
     @test tunnelling(cm, 1) ≈ [0.07 0.11; 0.11 0.07]
@@ -486,7 +493,8 @@ end
     # at weak coupling the model equals the first-order Taylor expansion of the tight-binding model
     # (intralayer blocks linearized at each label's Dirac point, interlayer ĥ(p) frozen at ‖p‖₂ = ‖K‖₂,
     # only the three shortest p), up to the anisotropy of the intralayer model
-    function taylor(window, c; dk = 1e-6)
+    # `modulus` > 0 scales every interlayer block to entries of that modulus
+    function taylor(window, c; dk = 1e-6, model = model, modulus = 0.0)
         q = window.q; n = dimension(window)
         I, J, V = Int[], Int[], ComplexF64[]
         for (s, x) in enumerate(window.labels)
@@ -500,6 +508,7 @@ end
                 norm(p) < 2.5 || return
                 s′ = get(window.index, y, 0); s′ == 0 && return
                 blk = c * U.coupling(model, t, b, st.Knorm * p / norm(p), G′ₐ, φ_b)
+                modulus > 0 && (blk = blk .* (modulus / abs(blk[1, 1])))
                 for β in 1:2, α in 1:2
                     push!(I, 2s - 2 + α); push!(J, 2s′ - 2 + β); push!(V, blk[α, β])
                     push!(I, 2s′ - 2 + β); push!(J, 2s - 2 + α); push!(V, conj(blk[α, β]))
@@ -517,6 +526,24 @@ end
         continuum = levels(hamiltonian(ContinuumModel(st; ω₀ = 0.1w, ω₁ = 0.1w), wq))
         @test maximum(abs.(reference - uncoupled)) > 0.01           # the coupling moves the levels by > 10 meV
         @test maximum(abs.(reference - continuum)) < 5e-4          # the continuum model follows within 0.5 meV
+    end
+    # at full coupling, and for the whole spectrum: without the threefold term Ṽ₃ the first-shell blocks of the
+    # tight-binding model are real; scaled to the modulus ω₀ = ω₁ = 0.104 eV, its first-order Taylor expansion has
+    # the spectrum and the momentum LDoS of the continuum model. The negative of the continuum model (the sign of
+    # the Dirac block until version 0.8) has the mirrored spectrum, which the test above does not see.
+    r = ANALYTIC_REFIT_6_7
+    real_shell = Model(st; τ = 8.5, δ = 6.5, parameters = AnalyticRefit(r.t₀, r.ξ₀, r.κ₀, r.β₃, map(zero, r.v₃), r.β₆, r.v₆))
+    @test maximum(abs ∘ imag, interlayer_entry(real_shell, 1, 2, st.K[1])) < 1e-12
+    @test maximum(abs ∘ imag, interlayer_entry(model, 1, 2, st.K[1])) > 1e-3
+    for q in (st.K[1], st.K[2] + U.Vec2(0.013, 0.021))
+        wq = Window(st, q, 0.20, 8.0)
+        c = [o for t in 1:3 for o in orbitals(zero_label(wq, t))]
+        T₀ = eigen(Hermitian(Matrix(taylor(wq, 1.0; model = real_shell, modulus = 0.104))))
+        C = eigen(Hermitian(Matrix(hamiltonian(ContinuumModel(st), wq))))
+        @test maximum(abs.(T₀.values - C.values)) < 1e-7
+        @test maximum(abs.(T₀.values + reverse(C.values))) > 1e-3           # not the mirrored spectrum
+        density(F) = [sum(sum(abs2, view(F.vectors, c, n)) * exp(-(E - F.values[n])^2 / (2 * 0.003^2)) for n in eachindex(F.values)) for E in -0.2:0.002:0.2]
+        @test density(T₀) ≈ density(C) rtol = 1e-5
     end
     # a window whose Dirac points are not K_t is refused
     far = Window(st, st.K′[2], 0.25, 12.0)

@@ -5,7 +5,7 @@
 #   brillouin_dos : T_N^W on the grid {B_j n/N : n in {0..N-1}^2}, zero-label entries
 #   moire_dos     : moiré-cell rule (CPU version of moire_dos_gpu, which produced Figures 9 and 10)
 using UnrelaxedTTG, LinearAlgebra, Printf
-stack = Stack(1.42*sqrt(3), (-1.4, 0.0, 2.8)); model = Model(stack; τ = 8.5, δ = 6.5)
+stack = Stack(1.42*sqrt(3), (-1.4, 0.0, 2.8)); model = Model(stack; CUTOFF...)
 E = range(-0.2, 0.2; length = 401); W = 0.20
 B_W = spectral_bound(model, (W, W, W))[1]
 P = 300; s = 0.95/B_W; ε = 4/(s*P)          # P = 1200 (ε = 10.0 meV) in the first run

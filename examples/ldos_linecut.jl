@@ -1,5 +1,5 @@
 # Momentum LDoS along the path K₁–K₂–Γ₁₂–Γ₂₃–K₂–K₃ (manuscript, Figure 5.2(b)) at the
-# parameters of Section 5: θ = (−1.4°, 0°, 2.8°), τ = 8.5, δ = 6.5, W = 0.4742, L = 19.40.
+# parameters of Section 5: θ = (−1.4°, 0°, 2.8°), τ = 8.5, δ = 1 (`CUTOFF`; δ = 6.5 with `legacy`), W = 0.4742, L = 19.40.
 #
 #   julia -t auto --project=. examples/ldos_linecut.jl [P] [Nq] [output file] [legacy] [gauss=<ε>] [eta=<η>] [m=<order>] [jackson] [interlayer=<name>]
 #
@@ -35,7 +35,7 @@ Nq = length(ARGS) ≥ 2 ? parse(Int, ARGS[2]) : 20
 output = length(ARGS) ≥ 3 ? ARGS[3] : "ldos_linecut.txt"
 
 stack = Stack(1.42 * √3, (-1.4, 0.0, 2.8))
-model = legacy ? Model(stack; τ = 8.5, δ = 6.5, table = :II, shift = false, interlayer) : Model(stack; τ = 8.5, δ = 6.5, interlayer)
+model = legacy ? Model(stack; τ = 8.5, δ = 6.5, table = :II, shift = false, interlayer) : Model(stack; CUTOFF..., interlayer)
 W, L = 0.4742, 19.40
 path = linecut(stack, Nq; Γ = legacy ? :legacy : :moire)
 E = range(-0.5, 0.5; length = 501)

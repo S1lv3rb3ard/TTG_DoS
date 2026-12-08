@@ -5,7 +5,7 @@ include(joinpath(here, "examples", "choose_W.jl"))
 d = joinpath(here, "runs", "test_sweep_L_directory")
 rm(d; recursive = true, force = true)
 E = range(-0.2, 0.2; length = 4001)
-model = Model(Stack(1.42 * √3, triple_parameters(1)[1]); τ = 8.5, δ = 6.5)
+model = Model(Stack(1.42 * √3, triple_parameters(1)[1]); CUTOFF...)
 B_H = spectral_bound(model, 0.3)[1]; s = 0.95 / B_H
 kernel = Gaussian(4 / (s * 300))
 r = sweep_L(; set = 1, W = 0.3, Ls = (10.0, 15.0), L_ref = 20.0, P = 300, B_H, momenta = 1:150:301, directory = d, kernel, E)

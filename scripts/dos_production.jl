@@ -26,7 +26,7 @@ if length(ARGS) ≥ 5 && ARGS[5] == "wait"
 end
 θ = triple_parameters(set)[1]
 stack = Stack(1.42 * √3, θ)
-model = Model(stack; τ = 8.5, δ = 6.5)
+model = Model(stack; CUTOFF...)
 B_H = spectral_bound(model, W)[1]
 s = 0.95 / B_H
 P = round(Int, 4 / (s * ε))

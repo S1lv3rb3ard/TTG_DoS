@@ -6,7 +6,7 @@
 # Per set: (1) choose_W at L_A and P (Gaussian kernel of width ε), (2) sweep_L at the chosen W,
 # L chosen as the smallest of Ls whose largest difference is at most the floor measured in (1)
 # (the largest of Ls if none), (3) the tight-binding line cut and (4) the continuum line cut
-# (Appendix G, ω₀ = 0.07, ω₁ = 0.11 eV, v_F of the intralayer model) at (W, L, P), Nq = 60 unless PLAN gives Nq,
+# (Appendix G, ω₀ = ω₁ = 0.104 eV from version 0.9.0, v_F of the intralayer model) at (W, L, P), Nq = 60 unless PLAN gives Nq,
 # at the scale of W_ref. Each step writes its own folder in runs/; a step whose result exists
 # is skipped (the line cuts resume).
 using UnrelaxedTTG, CUDA, Printf, LinearAlgebra, SparseArrays
@@ -31,7 +31,7 @@ for set in (isempty(ARGS) ? (1, 2, 5) : parse.(Int, ARGS))
     p = PLAN[set]
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
-    model = Model(stack; τ = 8.5, δ = 6.5)
+    model = Model(stack; CUTOFF...)
     B_H = spectral_bound(model, p.W_ref)[1]
     s = 0.95 / B_H
     P = round(Int, 4 / (s * ε))

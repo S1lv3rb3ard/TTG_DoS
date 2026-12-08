@@ -22,7 +22,7 @@ other layers in increasing order; label s of a `Window` carries the orbitals
 Typical use:
 
     stack  = Stack(1.42√3, (-1.4, 0.0, 2.8))
-    model  = Model(stack; τ = 8.5, δ = 6.5)
+    model  = Model(stack; CUTOFF...)                  # τ = 8.5, δ = 1 Å⁻¹, the cutoff of the manuscript
     q      = stack.K[2]
     window = Window(stack, q, 0.4742, 19.40)
     H      = hamiltonian(model, window)                  # sparse Ĥ_q^{(τ,W,L)}
@@ -46,7 +46,7 @@ recurrence of Section 4.5 runs on the device; the windows and the assembly stay 
 The interlayer hopping is, by default (`DEFAULT_INTERLAYER`, since version 0.6.0), the analytic
 refit of orders (6, 7) of the Fang–Kaxiras threefold and sixfold terms, whose Fourier transform
 decays like a Gaussian (the model adopted for the manuscript on 20 November 2026). Fang–Kaxiras
-itself is `Model(stack; τ = 8.5, δ = 6.5, interlayer = :fang_kaxiras)`, the coarser refit of
+itself is `Model(stack; CUTOFF..., interlayer = :fang_kaxiras)`, the coarser refit of
 orders (2, 3) `interlayer = :analytic_refit`.
 
 The same moments can be evaluated with another kernel (keyword `kernel` of `kpm_density`,
@@ -102,7 +102,7 @@ export Shells, jung_macdonald, bloch, dirac_energy, intralayer_bound, band_gap
 export InterlayerModel, InterlayerParameters, FANG_KAXIRAS, AnalyticRefit, ANALYTIC_REFIT, ANALYTIC_REFIT_6_7, INTERLAYER_MODELS, DEFAULT_INTERLAYER, interlayer_model
 export interlayer_hopping, closed_form_hankel, HankelTable, hankel, fourier_hopping
 export Label, Window, zero_label, shifted_momentum, momentum, dimension, orbitals, search_window
-export Model, hamiltonian, interlayer_entry, neighbours, interlayer_row_sum, spectral_bound, restrict
+export Model, CUTOFF, hamiltonian, interlayer_entry, neighbours, interlayer_row_sum, spectral_bound, restrict
 export ContinuumModel, dirac_velocity, tunnelling
 export ANGLE_SETS, triple_parameters, claim_directory, lock_directory, unlock_directory, moments_complete, write_moments, run_jobs
 export reference_hamiltonian, reference_fourier_hopping, reference_bloch, gaussian_density, reference_moments

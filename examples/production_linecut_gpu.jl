@@ -27,7 +27,7 @@ The Chebyshev moments of the momentum LDoS (4.36) along the path K₁–K₂–�
 (`linecut(stack, Nq)`, 5`Nq` + 1 momenta), with the recurrence of Section 4.5 on the GPU. For every
 momentum q of the path:
 
-1. a CPU task builds the window 𝒲*(q, W) ∩ ℒ*(L) and the sparse Ĥ_q^{(τ,W,L)} (τ = 8.5, δ = 6.5 Å⁻¹,
+1. a CPU task builds the window 𝒲*(q, W) ∩ ℒ*(L) and the sparse Ĥ_q^{(τ,W,L)} (`CUTOFF`: τ = 8.5, δ = 1 Å⁻¹,
    Jung–MacDonald Table I with the Dirac shift), removes the entries with |h| ≤ `drop`, checks
    ‖Ĥ_q‖_∞ ≤ B_H, scales by s = (1 − δ_s)/B_H, δ_s = 0.05, and stores the block of sĤ_q on the rows
    connected to the zero-label orbitals as a `SlicedELL` of element type `precision` (the other
@@ -121,9 +121,9 @@ function linecut_gpu(; set::Int = 0, P::Int, Nq::Int, directory::String, W = not
         ς == 0 || throw(ArgumentError("ς applies to the tight-binding model only"))
         ContinuumModel(stack; (continuum === true ? (;) : continuum)...)
     elseif interlayer isa Symbol
-        Model(stack; τ = 8.5, δ = 6.5, ς, interlayer)
+        Model(stack; CUTOFF..., ς, interlayer)
     else
-        Model(stack; τ = 8.5, δ = 6.5, ς, parameters = interlayer)
+        Model(stack; CUTOFF..., ς, parameters = interlayer)
     end
     path = linecut(stack, Nq)
     δ_s = 0.05
@@ -133,7 +133,7 @@ function linecut_gpu(; set::Int = 0, P::Int, Nq::Int, directory::String, W = not
     meta = sprint() do io
         println(io, "theta ", join(θ, " ")); println(io, "W ", W); println(io, "L ", L); println(io, "P ", P)
         println(io, "Nq ", Nq); println(io, "B_H ", B_H); println(io, "J ", 𝔍); println(io, "delta_s ", δ_s); println(io, "s ", s)
-        println(io, "precision ", precision); println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5"); println(io, "table I, Dirac shift E_D ", model.E_D)
+        println(io, "precision ", precision); println(io, "drop_eV ", drop); println(io, "tau ", CUTOFF.τ); println(io, "delta ", CUTOFF.δ); println(io, "table I, Dirac shift E_D ", model.E_D)
         if model isa ContinuumModel
             println(io, "model continuum v_F ", model.v_F, " omega0 ", model.ω₀, " omega1 ", model.ω₁)
         else

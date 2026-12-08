@@ -23,7 +23,7 @@ P = length(ARGS) ≥ 2 ? parse(Int, ARGS[2]) : 1000
 output = length(ARGS) ≥ 3 ? ARGS[3] : "moire_dos.txt"
 
 stack = Stack(1.42 * √3, (-1.4, 0.0, 2.8))
-model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+model = Model(stack; CUTOFF..., interlayer)
 W = 0.3112                                              # W₁ of Section 5 for these angles
 L = maximum(1.05 * (W + √3 * dirac_separation(stack, j, moire_cell(stack, j)[2])) /
             (dirac_separation(stack, j, moire_cell(stack, j)[2]) / stack.Knorm) for j in 1:3)
