@@ -437,8 +437,9 @@ for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1
   layers), so every continuum spectrum and momentum LDoS computed with versions up to 0.8 is that
   of the corrected model with E replaced by −E (for stored moments: μ_n ↦ (−1)ⁿ μ_n). The block is
   now `v_F [0 e^{−iθ}(ζ₁ + iζ₂); e^{iθ}(ζ₁ − iζ₂) 0]`. A new test compares the whole spectrum and
-  the LDoS with the Taylor expansion at full coupling; the earlier test (twelve levels nearest to
-  zero at a tenth of the coupling) could not see the mirror.
+  the LDoS with the Taylor expansion at full coupling. The earlier test (twelve eigenvalues nearest
+  to zero at a tenth of the coupling) preferred the old sign, but only through the choice of the
+  twelfth eigenvalue among two near ±E; it now compares the whole spectrum.
 - `ContinuumModel` defaults to ω₀ = ω₁ = 0.104 eV, fitted to the first shell of the tight-binding
   interlayer coupling (before: 0.07 and 0.11 eV, which a rigid tight-binding model does not give).
 - `CUTOFF = (τ = 8.5, δ = 1.0)` is the cutoff of the manuscript, and the example and figure scripts

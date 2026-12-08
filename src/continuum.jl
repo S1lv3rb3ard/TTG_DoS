@@ -102,8 +102,11 @@ and the first-shell blocks scaled to the modulus ω₀ = ω₁, the two matrices
 spectrum on a window (see the tests). The MATLAB code of TTG_DoS uses the reflected momentum
 S(x) − (q − K_t), which does not reproduce that expansion. Until version 0.8 the Dirac block had
 the opposite sign. That matrix is −D H D with D = ±1 on the layers, so its spectrum and its
-momentum LDoS are those of this model with E replaced by −E; a test at a tenth of the coupling
-on the twelve levels nearest to zero did not distinguish the two.
+momentum LDoS are those of this model with E replaced by −E. The earlier test, at a tenth of the
+coupling on the twelve eigenvalues nearest to zero, preferred that sign, but it does not decide:
+which of two eigenvalues near ±E is the twelfth depends on terms below 1 meV (here the threefold
+term of the interlayer hopping). On the whole spectrum of a window the present sign is 9 to 14
+times closer to the Taylor expansion at a tenth of the coupling, and exact without that term.
 """
 function hamiltonian(model::ContinuumModel{T}, window::Window{T}) where {T}
     stack, q = model.stack, window.q

@@ -517,20 +517,25 @@ end
         end
         return sparse(I, J, V, n, n)
     end
-    levels(H) = (e = eigvals(Hermitian(Matrix(H))); sort(e[sortperm(abs.(e))][1:12]))
+    # At a tenth of the coupling the model follows that expansion on the whole spectrum of a window (eigenvalues in
+    # increasing order), within the size of the threefold term of the interlayer hopping, which the continuum model
+    # does not have; its mirror image E ↦ −E (the sign of the Dirac block until version 0.8) does not.
+    # The twelve eigenvalues nearest to zero, which this test compared until version 0.8, do not decide between the
+    # two: which of two eigenvalues near ±E is the twelfth depends on terms below 1 meV.
+    spectrum(H) = eigvals(Hermitian(Matrix(H)))
     w = abs(interlayer_entry(model, 1, 2, st.K[1])[1, 1])
     for q in (st.K[1], st.K[2])
         wq = Window(st, q, 0.25, 12.0)
-        reference = levels(taylor(wq, 0.1))
-        uncoupled = levels(taylor(wq, 0.0))
-        continuum = levels(hamiltonian(ContinuumModel(st; ω₀ = 0.1w, ω₁ = 0.1w), wq))
-        @test maximum(abs.(reference - uncoupled)) > 0.01           # the coupling moves the levels by > 10 meV
-        @test maximum(abs.(reference - continuum)) < 5e-4          # the continuum model follows within 0.5 meV
+        reference = spectrum(taylor(wq, 0.1))
+        uncoupled = spectrum(taylor(wq, 0.0))
+        continuum = spectrum(hamiltonian(ContinuumModel(st; ω₀ = 0.1w, ω₁ = 0.1w), wq))
+        @test maximum(abs.(reference - uncoupled)) > 3e-3           # the coupling moves the levels by more than 3 meV
+        @test maximum(abs.(reference - continuum)) < 1.5e-3         # the continuum model follows within 1.5 meV
+        @test maximum(abs.(reference + reverse(continuum))) > 5e-3  # its mirror image does not
     end
-    # at full coupling, and for the whole spectrum: without the threefold term Ṽ₃ the first-shell blocks of the
-    # tight-binding model are real; scaled to the modulus ω₀ = ω₁ = 0.104 eV, its first-order Taylor expansion has
-    # the spectrum and the momentum LDoS of the continuum model. The negative of the continuum model (the sign of
-    # the Dirac block until version 0.8) has the mirrored spectrum, which the test above does not see.
+    # at full coupling: without the threefold term Ṽ₃ the first-shell blocks of the tight-binding model are real;
+    # scaled to the modulus ω₀ = ω₁ = 0.104 eV, its first-order Taylor expansion has the spectrum and the momentum
+    # LDoS of the continuum model, and not the mirrored spectrum
     r = ANALYTIC_REFIT_6_7
     real_shell = Model(st; τ = 8.5, δ = 6.5, parameters = AnalyticRefit(r.t₀, r.ξ₀, r.κ₀, r.β₃, map(zero, r.v₃), r.β₆, r.v₆))
     @test maximum(abs ∘ imag, interlayer_entry(real_shell, 1, 2, st.K[1])) < 1e-12
