@@ -1,10 +1,11 @@
 # Momentum LDoS (4.36) from the moments written by `production_linecut.jl` or `production_linecut_gpu.jl`.
 #
-#   julia --project=. examples/ldos_from_moments.jl <directory> <output file> [P′] [Emax] [number of energies] [eta=<η>] [m=<order>] [gauss=<ε>]
+#   julia --project=. examples/ldos_from_moments.jl <directory> <output file> [P′] [Emax] [number of energies] [gauss=<ε>] [eta=<η>] [m=<order>] [jackson]
 #
-# Without `eta=` or `gauss=` the Jackson kernel of the arXiv version is used (the figures of the manuscript use `gauss=`). With `eta=<η>` (eV) the same
+# The moments are evaluated with the Gaussian δ_ε of the manuscript expanded in Chebyshev polynomials, with ε = 4/(sP′) unless
+# `gauss=<ε>` (eV) is given (the figures of the manuscript use `gauss=`). With `eta=<η>` (eV) the same
 # moments are evaluated with the delta-Chebyshev kernel of order m (default 6) of arXiv:2512.03149,
-# with `gauss=<ε>` (eV) with the Gaussian δ_ε expanded in Chebyshev polynomials; the header then also gives the largest value over the energies of `truncation_bound` (1/eV, for the
+# with `jackson` with the Jackson kernel of the arXiv version; except for `jackson` the header also gives the largest value over the energies of `truncation_bound` (1/eV, for the
 # LDoS, i.e. for μ₀/6 = 1), the bound for the terms beyond P′ that are left out.
 #
 # Output: header lines (energies; ticks, P′ and kernel; the run parameters of meta.txt), then one line per finished momentum: index, arc length, LDoS at every energy (1/eV).
@@ -20,6 +21,7 @@ P′ = length(ARGS) ≥ 3 ? parse(Int, ARGS[3]) : P
 1 ≤ P′ ≤ P || throw(ArgumentError("P′ = $P′ must lie in 1, …, P = $P (the number of stored moments)"))
 Emax = length(ARGS) ≥ 4 ? parse(Float64, ARGS[4]) : 0.25
 E = range(-Emax, Emax; length = length(ARGS) ≥ 5 ? parse(Int, ARGS[5]) : 1001)
+kernel = something(kernel, default_kernel(s, P′))             # no kernel argument: Gaussian δ_ε with ε = 4/(sP′)
 arclength = parse.(Float64, split(meta["arclength"]))
 open(output, "w") do io
     println(io, "# E (eV): ", join(E, " "))

@@ -6,12 +6,14 @@ using UnrelaxedTTG, Printf
 """
     kernel_argument!(arguments) -> kernel
 
-Removes the arguments of the form `eta=<η>`, `m=<order>` and `gauss=<ε>` from `arguments` and
-returns the kernel they select: with none of them, the Jackson kernel `Jackson()` of the manuscript;
-with `eta=<η>` (η in eV), the delta-Chebyshev kernel `DeltaChebyshev(η, m)` of arXiv:2512.03149, of
-order m = 6 (the order of the examples of that reference) unless `m=<order>` is given; with
+Removes the arguments of the form `gauss=<ε>`, `eta=<η>`, `m=<order>` and the word `jackson` from
+`arguments` and returns the kernel they select: with none of them, `nothing`, the default kernel of
+the package (the Gaussian δ_ε of the manuscript with ε = 4/(sP), `default_kernel(s, P)`); with
 `gauss=<ε>` (ε in eV), the Gaussian δ_ε of width ε expanded in Chebyshev polynomials, `Gaussian(ε)`
-(choose ε ≥ 4/(sP); the log line gives P sε). The other arguments keep their order.
+(choose ε ≥ 4/(sP); the log line gives P sε); with `eta=<η>` (η in eV), the delta-Chebyshev kernel
+`DeltaChebyshev(η, m)` of arXiv:2512.03149, of order m = 6 (the order of the examples of that
+reference) unless `m=<order>` is given; with `jackson`, the Jackson kernel `Jackson()` of the arXiv
+version. The other arguments keep their order.
 """
 function kernel_argument!(arguments::Vector{String})
     value(key) = begin
@@ -19,10 +21,14 @@ function kernel_argument!(arguments::Vector{String})
         i === nothing ? nothing : split(popat!(arguments, i), '='; limit = 2)[2]
     end
     η, m, ε = value("eta"), value("m"), value("gauss")
+    jackson = "jackson" in arguments
+    filter!(!=("jackson"), arguments)
     η === nothing && m !== nothing && throw(ArgumentError("m=$m needs eta=<η in eV>"))
-    η !== nothing && ε !== nothing && throw(ArgumentError("eta= and gauss= select different kernels; give one of them"))
+    count((η !== nothing, ε !== nothing, jackson)) ≤ 1 ||
+        throw(ArgumentError("eta=, gauss= and jackson select different kernels; give one of them"))
     ε === nothing || return Gaussian(parse(Float64, ε))
-    return η === nothing ? Jackson() : DeltaChebyshev(parse(Float64, η), m === nothing ? 6 : parse(Int, m))
+    η === nothing || return DeltaChebyshev(parse(Float64, η), m === nothing ? 6 : parse(Int, m))
+    return jackson ? Jackson() : nothing
 end
 
 """
@@ -65,6 +71,7 @@ function interlayer_label(p::InterlayerModel)
 end
 
 """Text for logs and file headers: the kernel and the parameter that sets its resolution."""
+kernel_text(::Nothing, s, P) = kernel_text(default_kernel(s, P), s, P)
 kernel_text(::Jackson, s, P) = @sprintf("Jackson kernel, ε_P = %.3f meV", 1e3 * kpm_resolution(s, P))
 kernel_text(K::DeltaChebyshev, s, P) = @sprintf("delta-Chebyshev kernel of order %d, η = %.3f meV", length(K.z), 1e3 * K.η)
 kernel_text(K::Gaussian, s, P) = @sprintf("Gaussian kernel, ε = %.3f meV, P sε = %.2f", 1e3 * K.ε, P * s * K.ε)

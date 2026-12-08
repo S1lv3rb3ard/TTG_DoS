@@ -150,13 +150,14 @@ function moire_dos_gpu(; set::Int = 0, θ = nothing, W, L, N::Int, P::Int, direc
 end
 
 """
-    moire_dos_from_directory(directory; E, kernel = Jackson(), P = nothing) -> result
+    moire_dos_from_directory(directory; E, kernel = nothing, P = nothing) -> result
 
 The DoS of a finished `moire_dos_gpu` run: μ = ∑_g ν*|det M_j|/N² ∑_i μ_{g,i} (ν* = 1/(6|Γ*|)) and
 ρ = `kpm_density(μ[1:P], s, E; kernel)`. `P` (default: all stored moments) uses only the first P
-moments, the run at a coarser resolution. `result`: `E`, `ρ`, `μ`, `s`, `kernel`, `N`, `P`.
+moments, the run at a coarser resolution. `kernel` (default: the Gaussian δ_ε with ε = 4/(sP),
+`default_kernel(s, P)`). `result`: `E`, `ρ`, `μ`, `s`, `kernel` (the kernel used), `N`, `P`.
 """
-function moire_dos_from_directory(directory::AbstractString; E, kernel = Jackson(), P = nothing)
+function moire_dos_from_directory(directory::AbstractString; E, kernel = nothing, P = nothing)
     meta = Dict(first(split(l, ' '; limit = 2)) => last(split(l, ' '; limit = 2))
                 for l in eachline(joinpath(directory, "meta.txt")) if occursin(' ', l))
     θ = Tuple(parse.(Float64, split(meta["theta"])))
@@ -176,5 +177,6 @@ function moire_dos_from_directory(directory::AbstractString; E, kernel = Jackson
             μ .+= w .* read!(f, Vector{Float64}(undef, Pₛ))
         end
     end
+    kernel = something(kernel, default_kernel(s, P))
     return (E = collect(E), ρ = kpm_density(μ[1:P], s, E; kernel), μ = μ, s = s, kernel = kernel, N = N, P = P)
 end
