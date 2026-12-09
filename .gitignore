@@ -6,3 +6,9 @@
 /*.err
 /check_dos_gpu/
 .lake/
+
+# graphify: local build state (graph.json and GRAPH_REPORT.md are committed)
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/manifest.json
+graphify-out/graph.html
