@@ -1,14 +1,14 @@
 # Momentum LDoS and density of states (manuscript, Sections 4.1, 4.5, 4.6).
 
 """
-    kpm_scale(model, E; δ_s = 0.05, B_H = nothing, kernel = Jackson()) -> (s, B_H)
+    kpm_scale(model, E; δ_s = 0.05, B_H = nothing, kernel = nothing) -> (s, B_H)
 
 The KPM scale s = (1 − δ_s)/B_H of Section 4.5, with B_H from
 [`spectral_bound`](@ref) unless given. For the Jackson kernel, whose density (4.33) is defined
 only there, it checks |E| < B_H/(1 − δ_s) for the energies `E`; the delta-Chebyshev and Gaussian
-densities are defined for every E.
+densities (the latter also the default, `kernel = nothing`) are defined for every E.
 """
-function kpm_scale(model::Model, E; δ_s::Real = 0.05, B_H::Union{Nothing,Real} = nothing, kernel::Kernel = Jackson())
+function kpm_scale(model::Model, E; δ_s::Real = 0.05, B_H::Union{Nothing,Real} = nothing, kernel::Union{Nothing,Kernel} = nothing)
     0 < δ_s < 1 || throw(ArgumentError("δ_s must lie in (0, 1)"))
     bound = B_H === nothing ? spectral_bound(model)[1] : float(B_H)
     s = (1 - δ_s) / bound
@@ -79,32 +79,38 @@ function linecut(stack::Stack, Nq::Integer; Γ::Symbol = :moire)
 end
 
 """
-    momentum_ldos(model, q, E; W, L, P, δ_s = 0.05, B_H = nothing, kernel = Jackson()) -> result
+    momentum_ldos(model, q, E; W, L, P, δ_s = 0.05, B_H = nothing, kernel = nothing) -> result
 
 The computed momentum LDoS of eq. (4.36) at the momenta `q` (a vector of
 momenta or a [`Linecut`](@ref)) and energies `E` (eV):
 
-    D̂_P^{(τ,W,L)}(q, E) = (1/3) ∑_j (1/2) ∑_α [δ^P_KPM(E, Ĥ_q^{(τ,W,L)})]_{(0,jα),(0,jα)}.
+    D̂_P^{(τ,W,L)}(q, E) = (1/3) ∑_j (1/2) ∑_α [δ^P(E, Ĥ_q^{(τ,W,L)})]_{(0,jα),(0,jα)},
+
+where δ^P(E, ·) is the regularisation selected by `kernel` from P Chebyshev moments. Without
+`kernel` it is the Gaussian δ_ε of Section 2.5 with ε = 4/(sP), expanded in Chebyshev polynomials
+([`default_kernel`](@ref)), the method of the manuscript.
 
 The average is over the zero-label orbitals in the window, all six when the three zero
 labels are in the window (as in the computations of the paper); if none is, the result is zero.
 The window is rebuilt for every q. The momenta are distributed over the
 available threads.
 
-With `kernel = DeltaChebyshev(η, m)` the regularisation δ^P_KPM is replaced by the rational kernel
-K_η of order m, evaluated from the same P moments ([`kpm_density`](@ref),
-[`truncation_bound`](@ref)); with `kernel = Gaussian(ε)` by the Gaussian δ_ε itself, expanded in
-Chebyshev polynomials, so that the result approximates the Gaussian LDoS of Section 2.5 up to
-`truncation_bound`; `kernel = Jackson()` is (4.36).
+With `kernel = Gaussian(ε)` the regularisation is the Gaussian δ_ε of the given width ε, expanded
+in Chebyshev polynomials, so that the result approximates the Gaussian LDoS of Section 2.5 up to
+[`truncation_bound`](@ref); with `kernel = DeltaChebyshev(η, m)` it is the rational kernel K_η of
+order m, evaluated from the same P moments ([`kpm_density`](@ref)); `kernel = Jackson()` is the
+kernel polynomial method δ^P_KPM of (4.36) in the arXiv version.
 
 `result`: `E`, `q`, `ldos` (momenta × energies), `μ` (momenta × P, summed over
-the zero-label orbitals present), `s`, `B_H`, `kernel`, `resolution` (ε_P for the Jackson kernel,
-η for `DeltaChebyshev`, ε for `Gaussian`; [`kpm_resolution`](@ref)), `labels` (number of labels per q) and `present`
+the zero-label orbitals present), `s`, `B_H`, `kernel` (the kernel used; `Gaussian(4/(sP))` if none
+was given), `resolution` (ε for `Gaussian`, ε_P for the Jackson kernel, η for `DeltaChebyshev`;
+[`kpm_resolution`](@ref)), `labels` (number of labels per q) and `present`
 (number of zero labels in the window).
 """
 function momentum_ldos(model::Model{T}, q::AbstractVector, E; W, L, P::Integer, δ_s::Real = 0.05,
-        B_H::Union{Nothing,Real} = nothing, kernel::Kernel = Jackson()) where {T}
+        B_H::Union{Nothing,Real} = nothing, kernel::Union{Nothing,Kernel} = nothing) where {T}
     s, bound = kpm_scale(model, E; δ_s, B_H, kernel)
+    K = selected_kernel(kernel, s, P)
     μ = zeros(length(q), P)
     ldos = zeros(length(q), length(E))
     labels, present = zeros(Int, length(q)), zeros(Int, length(q))
@@ -113,12 +119,12 @@ function momentum_ldos(model::Model{T}, q::AbstractVector, E; W, L, P::Integer, 
         start = [o for t in 1:3 for o in orbitals(zero_label(window, t)) if zero_label(window, t) > 0]
         H̃ = scaled(hamiltonian(model, window), s, bound)
         μ[i, :] = chebyshev_moments(H̃, start, P)
-        kpm_density!(view(ldos, i, :), view(μ, i, :), s, E, kernel)
+        kpm_density!(view(ldos, i, :), view(μ, i, :), s, E, K)
         labels[i], present[i] = length(window), length(start) ÷ 2
         present[i] > 0 && (ldos[i, :] ./= 2present[i])   # average over the zero-label orbitals present
     end
-    return (E = collect(E), q = collect(q), ldos = ldos, μ = μ, s = s, B_H = bound, kernel = kernel,
-        resolution = kpm_resolution(s, P, kernel), labels = labels, present = present)
+    return (E = collect(E), q = collect(q), ldos = ldos, μ = μ, s = s, B_H = bound, kernel = K,
+        resolution = kpm_resolution(s, P, K), labels = labels, present = present)
 end
 
 momentum_ldos(model::Model, path::Linecut, E; kwargs...) = momentum_ldos(model, path.q, E; kwargs...)
@@ -137,15 +143,16 @@ function moire_cell(stack::Stack, j::Integer; layer2::Integer = 1)
 end
 
 """
-    moire_dos(model, E; W, L, N, P, δ_s = 0.05, B_H = nothing, kernel = Jackson(), layer2 = 1, batch = 64,
+    moire_dos(model, E; W, L, N, P, δ_s = 0.05, B_H = nothing, kernel = nothing, layer2 = 1, batch = 64,
               verbose = false) -> result
 
 The moiré-cell rule of eq. (4.39) for the density of states,
 
     ν* ∑_j |C_j|/N² ∑_{K̃ ∈ {K_j, K′_j}} ∑_α ∑_{n ∈ {0,…,N−1}²} ∑_{m: ‖r_n + M_j m‖₂ < W_j}
-        [δ^P_KPM(E, Ĥ_{K̃ + r_n}^{(τ,W,L)})]_{x_m x_m},
+        [δ^P(E, Ĥ_{K̃ + r_n}^{(τ,W,L)})]_{x_m x_m},
 
-with r_n = M_j n/N, the centre labels x_m = ((G_k = B_k m, G_l = 0), jα), and
+with the regularisation δ^P(E, ·) selected by `kernel` (as in [`momentum_ldos`](@ref); without
+`kernel` the Gaussian δ_ε with ε = 4/(sP), [`default_kernel`](@ref)), r_n = M_j n/N, the centre labels x_m = ((G_k = B_k m, G_l = 0), jα), and
 ν* = (∑_j |𝒜_j||Γ*_j|)⁻¹ = 1/(6|Γ*|). The mask ‖r_n + M_j m‖₂ < W_j is the test
 ‖ζ(x_m)‖₂ < W_j and depends on n. By Proposition 4.10 the rule is a Riemann sum
 of the integral of the truncated integrand over the disks ‖q − K̃‖₂ < W_j; its
@@ -154,19 +161,19 @@ hypothesis √3 β_jk ≤ W_j is checked.
 A centre label with ‖B_k m‖₂ ≥ L_j is not in ℒ*(L) and is skipped; the number of
 skipped centres is returned in `missing` (increase L until it is 0).
 
-`kernel = DeltaChebyshev(η, m)` evaluates the same weighted moments with the rational kernel K_η of
-order m in place of δ^P_KPM ([`kpm_density`](@ref)), and `kernel = Gaussian(ε)` with the Gaussian
-δ_ε expanded in Chebyshev polynomials; the weights of the rule are positive, so
-[`truncation_bound`](@ref) applies with μ₀ = `mass`.
+`kernel = Gaussian(ε)` evaluates the weighted moments with the Gaussian δ_ε of the given width ε
+expanded in Chebyshev polynomials, `kernel = DeltaChebyshev(η, m)` with the rational kernel K_η of
+order m ([`kpm_density`](@ref)), and `kernel = Jackson()` with δ^P_KPM of the arXiv version; the
+weights of the rule are positive, so [`truncation_bound`](@ref) applies with μ₀ = `mass`.
 
-`result`: `E`, `ρ`, `μ` (weighted moments), `s`, `B_H`, `kernel`, `resolution` (ε_P, η or ε,
-[`kpm_resolution`](@ref)), `mass` =
+`result`: `E`, `ρ`, `μ` (weighted moments), `s`, `B_H`, `kernel` (the kernel used), `resolution`
+(ε, ε_P or η, [`kpm_resolution`](@ref)), `mass` =
 μ₀ (the weight of the sampled centres), `disk_mass` = ν* · 4π ∑_j W_j² (its limit
 as N → ∞), `point_moments[g]` (N² × P, one array per layer and valley, in the
 order j = 1, 2, 3 and K, K′), `centres`, `missing`, `labels` (largest window).
 """
 function moire_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::Real = 0.05,
-        B_H::Union{Nothing,Real} = nothing, kernel::Kernel = Jackson(), layer2::Integer = 1, batch::Integer = 64,
+        B_H::Union{Nothing,Real} = nothing, kernel::Union{Nothing,Kernel} = nothing, layer2::Integer = 1, batch::Integer = 64,
         verbose::Bool = false) where {T}
     N ≥ 1 || throw(ArgumentError("N must be a positive integer"))
     stack = model.stack
@@ -211,18 +218,19 @@ function moire_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::Real 
     end
     sum(missing_centres) == 0 || @warn "$(sum(missing_centres)) centre labels lie outside ℒ*(L) and were skipped; " *
         "the corresponding part of the disks is not sampled. Increase L."
-    return (E = collect(E), ρ = kpm_density(μ, s, E; kernel), μ = μ, s = s, B_H = bound, kernel = kernel,
-        resolution = kpm_resolution(s, P, kernel), mass = μ[1], disk_mass = ν * 4π * sum(abs2, Wⱼ), point_moments = point_moments, centres = centres,
+    K = selected_kernel(kernel, s, P)
+    return (E = collect(E), ρ = kpm_density(μ, s, E; kernel = K), μ = μ, s = s, B_H = bound, kernel = K,
+        resolution = kpm_resolution(s, P, K), mass = μ[1], disk_mass = ν * 4π * sum(abs2, Wⱼ), point_moments = point_moments, centres = centres,
         missing = missing_centres, labels = maximum(largest))
 end
 
 """
-    brillouin_dos(model, E; W, L, N, P, δ_s = 0.05, B_H = nothing, kernel = Jackson()) -> result
+    brillouin_dos(model, E; W, L, N, P, δ_s = 0.05, B_H = nothing, kernel = nothing) -> result
 
 The Brillouin-zone quadrature 𝒯_N of eq. (4.1) applied to the truncated
-operator, D̂_P^{(N,τ,W,L)}(E) with KPM in place of δ_ε:
+operator, D̂_P^{(N,τ,W,L)}(E) with the regularisation δ^P(E, ·) selected by `kernel`:
 
-    (ν*/N²) ∑_j |Γ*_j| ∑_α ∑_{q ∈ 𝔖_j(N)} [δ^P_KPM(E, Ĥ_q^{(τ,W,L)})]_{(0,jα),(0,jα)},
+    (ν*/N²) ∑_j |Γ*_j| ∑_α ∑_{q ∈ 𝔖_j(N)} [δ^P(E, Ĥ_q^{(τ,W,L)})]_{(0,jα),(0,jα)},
 
 𝔖_j(N) = {B_j n/N : n ∈ {0,…,N−1}²}. By the convention (4.10) only the grid
 points with ‖q − K̃_j‖₂ < W_j contribute. This grid is fine on the atomic scale
@@ -231,7 +239,7 @@ figures. `kernel` as in [`moire_dos`](@ref). `result`: `E`, `ρ`, `μ`, `s`, `B_
 `resolution`, `mass` = μ₀, `points` (number of contributing grid points per layer).
 """
 function brillouin_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::Real = 0.05,
-        B_H::Union{Nothing,Real} = nothing, kernel::Kernel = Jackson()) where {T}
+        B_H::Union{Nothing,Real} = nothing, kernel::Union{Nothing,Kernel} = nothing) where {T}
     N ≥ 1 || throw(ArgumentError("the grid needs N ≥ 1 points per direction"))
     stack = model.stack
     Wⱼ, Lⱼ = triple(T, W), triple(T, L)
@@ -253,6 +261,7 @@ function brillouin_dos(model::Model{T}, E; W, L, N::Integer, P::Integer, δ_s::R
         μ .+= w .* vec(sum(moments; dims = 1))
         points[j] = length(q)
     end
-    return (E = collect(E), ρ = kpm_density(μ, s, E; kernel), μ = μ, s = s, B_H = bound, kernel = kernel,
-        resolution = kpm_resolution(s, P, kernel), mass = μ[1], points = points)
+    K = selected_kernel(kernel, s, P)
+    return (E = collect(E), ρ = kpm_density(μ, s, E; kernel = K), μ = μ, s = s, B_H = bound, kernel = K,
+        resolution = kpm_resolution(s, P, K), mass = μ[1], points = points)
 end

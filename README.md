@@ -26,10 +26,10 @@ G = (G_s)_{s≠t} with G_s = B_s m_s, m_s ∈ ℤ². A label has the momentum k_
 | Truncated Hamiltonian | Ĥ_q^{(τ,W,L)}, sparse and exactly Hermitian | `hamiltonian(model, window)`; `restrict` gives the one of a smaller (W, L) as a submatrix |
 | Bound (4.35) | B_H ≥ ‖Ĥ_q^{(τ,W,L)}‖₂ | `spectral_bound(model)`, `spectral_bound(model, W)` |
 | Chebyshev moments | μ_n = ∑_c [T_n(sĤ_q)]_cc, s = (1 − δ_s)/B_H | `chebyshev_moments` (CPU and GPU), `SlicedELL`, `reachable` |
-| KPM density (4.33), (4.34) | s/(π√(1 − (sE)²)) ∑_n g_n^P μ_n T_n(sE) | `kpm_density`, `jackson` (kernel `Jackson()`, the default) |
+| Gaussian density (Section 2.5; KPM error note, Section 4) | ∑_{n<P} c_n(E) μ_n, the Chebyshev series of δ_ε(E − ·) | `kpm_density` (the default, with ε = 4/(sP), `default_kernel`; `kernel = Gaussian(ε)` fixes ε), `truncation_bound` |
+| KPM density of the arXiv version (4.33), (4.34) | s/(π√(1 − (sE)²)) ∑_n g_n^P μ_n T_n(sE) | `kpm_density(…; kernel = Jackson())`, `jackson` |
 | Delta-Chebyshev density (arXiv:2512.03149, (15)–(18)) | ∑_n ν_n(E) μ_n, the series of the rational kernel K_η of order m | `kpm_density(…; kernel = DeltaChebyshev(η, m))`, `truncation_bound` |
-| Gaussian density (Section 2.5; KPM error note, Section 4) | ∑_{n<P} c_n(E) μ_n, the Chebyshev series of δ_ε(E − ·) | `kpm_density(…; kernel = Gaussian(ε))`, `truncation_bound` |
-| Momentum LDoS (4.36) | (1/6) ∑_{jα} [δ^P_KPM(E, Ĥ_q)]_{(0,jα),(0,jα)} | `momentum_ldos`, `examples/production_linecut_gpu.jl` |
+| Momentum LDoS (4.36) | (1/6) ∑_{jα} [δ^P(E, Ĥ_q)]_{(0,jα),(0,jα)} with the selected kernel δ^P | `momentum_ldos`, `examples/production_linecut_gpu.jl` |
 | Density of states (4.39), (4.1) | moiré-cell rule, Brillouin-zone rule | `moire_dos`, `brillouin_dos` |
 | A posteriori diagnostics | Lemma 4.4, Remark 4.5, Lemma C.4 | `flux_bound`, `transfer_norm` (dense, small windows) |
 
@@ -49,7 +49,7 @@ src/interlayer.jl       hopping (F.5) with the models FANG_KAXIRAS, ANALYTIC_REF
 src/window.jl           Label, Window (direct enumeration), search_window (Theorem 4.3(b))
 src/hamiltonian.jl      Model, hamiltonian, spectral_bound
 src/parameters.jl       ANGLE_SETS, triple_parameters (angle triples with their W and L), claim_directory, moments_complete, write_moments, run_jobs
-src/kpm.jl              kernels Jackson, DeltaChebyshev and Gaussian, kpm_density, truncation_bound, chebyshev_moments (CPU), gpu_matrix (stub)
+src/kpm.jl              kernels Gaussian (default), Jackson and DeltaChebyshev, kpm_density, truncation_bound, chebyshev_moments (CPU), gpu_matrix (stub)
 src/sell.jl             reachable (rows the recurrence can reach), SlicedELL (storage for the GPU recurrence)
 src/dos.jl              Linecut, momentum_ldos, moire_dos, brillouin_dos
 src/continuum.jl        ContinuumModel (continuum model on the same windows), dirac_velocity, tunnelling
@@ -94,33 +94,38 @@ The GPU path was run with Julia 1.13.3 and CUDA.jl 6.5.1 on an NVIDIA RTX 3080 (
 using UnrelaxedTTG
 
 stack  = Stack(1.42√3, (-1.4, 0.0, 2.8))          # lattice constant (Å), layer angles (degrees)
-model  = Model(stack; τ = 8.5, δ = 6.5)            # cutoff g_τ of the interlayer hopping (Å⁻¹)
+model  = Model(stack; CUTOFF...)                  # cutoff g_τ of the interlayer hopping: τ = 8.5, δ = 1 (Å⁻¹)
 q      = stack.K[2]
 window = Window(stack, q, 0.4742, 19.40)           # W, L (Å⁻¹)
 H      = hamiltonian(model, window)                # sparse Ĥ_q^{(τ,W,L)}; label s ↦ rows 2s − 1 (A), 2s (B)
 
 E      = range(-0.2, 0.2; length = 401)
 B_H, _ = spectral_bound(model, 0.4742)
-result = momentum_ldos(model, linecut(stack, 60), E; W = 0.4742, L = 19.40, P = 2000, B_H,
-                       kernel = Gaussian(0.009))   # Gaussian δ_ε of the manuscript, ε = 9 meV (P s ε ≈ 4)
+result = momentum_ldos(model, linecut(stack, 60), E; W = 0.4742, L = 19.40, P = 2000, B_H)
 result.ldos                                        # momenta × energies, 1/eV
+result.kernel                                      # Gaussian(ε) with ε = 4/(sP) ≈ 9 meV
 ```
 
-All figures of the manuscript use the Gaussian kernel `Gaussian(ε)` with P the nearest integer to
-4/(sε); `Jackson()` is the default of the keyword `kernel` only for compatibility with earlier
-versions (see the next section).
+Without the keyword `kernel` the density is regularised with the Gaussian δ_ε of the manuscript,
+expanded in Chebyshev polynomials, with the width ε = 4/(sP) (`default_kernel(s, P)`); this is the
+default since version 0.9.0. To fix the width instead, pass `kernel = Gaussian(ε)` and take P the
+nearest integer to 4/(sε), as for all figures of the manuscript. The Jackson kernel of the arXiv
+version, the default before version 0.9.0, is `kernel = Jackson()` (see the next section).
 
 Start Julia with several threads (`julia -t auto`); the momenta are distributed over them.
 
-## Choice of the kernel: Jackson, delta-Chebyshev or Gaussian
+## Choice of the kernel: Gaussian, Jackson or delta-Chebyshev
 
 The Chebyshev moments μ_n do not depend on how the density is regularised. `kpm_density`,
 `momentum_ldos`, `moire_dos` and `brillouin_dos` take the keyword `kernel`:
 
 - `kernel = Gaussian(ε)`: the Chebyshev series of the Gaussian δ_ε (Lemma 2.6 of the manuscript),
-  used for all figures of the manuscript, with P s ε ≈ 4.
-- `kernel = Jackson()` (default): the kernel polynomial method of the arXiv version, (4.33)–(4.36).
-  Positive; the resolution ε_P = π/(sP) is set by the number of moments.
+  used for all figures of the manuscript, with P s ε ≈ 4. Without `kernel` (`kernel = nothing`,
+  the default since version 0.9.0) this kernel is used with ε = 4/(sP), `default_kernel(s, P)`;
+  the kernel that was used is returned in `result.kernel`.
+- `kernel = Jackson()` (the default before version 0.9.0): the kernel polynomial method of the
+  arXiv version, (4.33)–(4.36). Positive; the resolution ε_P = π/(sP) is set by the number of
+  moments.
 - `kernel = DeltaChebyshev(η, m)`: the high-order regularized delta-Chebyshev method of Yi, Massatt,
   Horning, Luskin, Pixley and Kaye (arXiv:2512.03149). The δ-function is replaced by the rational
   kernel K_η(E, x) = −(1/π) ∑_l Im[w_l/(E − x + η z_l)] of order m with the equispaced poles
@@ -243,8 +248,8 @@ coefficients, and `linecut_gpu(…; interlayer = AnalyticRefit(…))` accepts a 
 meta.txt then holds the object with all parameters.
 
 ```julia
-model  = Model(stack; τ = 8.5, δ = 6.5)                              # refit (6, 7), the default
-FK     = Model(stack; τ = 8.5, δ = 6.5, interlayer = :fang_kaxiras)   # or parameters = FANG_KAXIRAS
+model  = Model(stack; CUTOFF...)                                    # refit (6, 7), the default
+FK     = Model(stack; CUTOFF..., interlayer = :fang_kaxiras)         # or parameters = FANG_KAXIRAS
 model.interlayer                                                     # the radial model in use
 ```
 
@@ -398,7 +403,7 @@ for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1
   three tunnelling matrices between the layer pairs 1–2 and 2–3. `hamiltonian` and
   `spectral_bound` accept it in place of a `Model`. The default `v_F` is the Dirac velocity of
   the tight-binding intralayer model (`dirac_velocity`); the defaults `ω₀ = 0.07` eV and
-  `ω₁ = 0.11` eV are not fitted to the tight-binding interlayer hopping. The test set compares
+  `ω₁ = 0.11` eV are not fitted to the tight-binding interlayer hopping (changed in 0.9.0, see below). The test set compares
   its lowest energies with the first-order Taylor expansion of the tight-binding model at a tenth
   of the interlayer coupling (agreement to 0.5 meV).
 - `linecut_gpu` takes `θ = (θ₁, θ₂, θ₃)` (degrees, with `W` and `L`) in place of `set`, and
@@ -412,6 +417,36 @@ for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1
   multiple of N.
 - `sweep_L` in `examples/choose_W.jl` takes `directory` and then stores the moments of every L.
 - `ANGLE_SETS` has two more triples: set 5 = (−0.7, 0, 1.4) and set 6 = (−1.1, 0, 1.1).
+
+## Version 0.9.0: the Gaussian kernel is the default
+
+- The keyword `kernel` of `kpm_density`, `kpm_density!`, `momentum_ldos`, `moire_dos` and
+  `brillouin_dos` now defaults to `nothing`, which selects `default_kernel(s, P) = Gaussian(4/(sP))`:
+  the Gaussian δ_ε of the manuscript expanded in Chebyshev polynomials, with P sε = 4. Before, the
+  default was `Jackson()`. Calls that pass `kernel` are unchanged; calls that relied on the default
+  must pass `kernel = Jackson()` to reproduce earlier output. The results `result.kernel` and
+  `result.resolution` report the kernel that was used and its width ε.
+- The Jackson density is defined only for |sE| < 1 and was refused otherwise; the default density is
+  defined for every finite E.
+- Example scripts: without `gauss=`, `eta=` or `jackson` on the command line the default kernel is
+  used; the new argument `jackson` selects the Jackson kernel. `choose_W`, `sweep_L`, `gpu_ldos`
+  and `moire_dos_from_directory` have the same default.
+
+- **The continuum model had the sign of its Dirac block reversed.** `hamiltonian(::ContinuumModel, window)`
+  was −D H D of the first-order Taylor expansion H of the tight-binding model (D = ±1 on the
+  layers), so every continuum spectrum and momentum LDoS computed with versions up to 0.8 is that
+  of the corrected model with E replaced by −E (for stored moments: μ_n ↦ (−1)ⁿ μ_n). The block is
+  now `v_F [0 e^{−iθ}(ζ₁ + iζ₂); e^{iθ}(ζ₁ − iζ₂) 0]`. A new test compares the whole spectrum and
+  the LDoS with the Taylor expansion at full coupling. The earlier test (twelve eigenvalues nearest
+  to zero at a tenth of the coupling) preferred the old sign, but only through the choice of the
+  twelfth eigenvalue among two near ±E; it now compares the whole spectrum.
+- `ContinuumModel` defaults to ω₀ = ω₁ = 0.104 eV, fitted to the first shell of the tight-binding
+  interlayer coupling (before: 0.07 and 0.11 eV, which a rigid tight-binding model does not give).
+- `CUTOFF = (τ = 8.5, δ = 1.0)` is the cutoff of the manuscript, and the example and figure scripts
+  use it in place of δ = 6.5. With δ = 6.5 the cutoff function is below 1 from 2 Å⁻¹ on, and the
+  LDoS differs from that of τ = 14.5 by 3 × 10⁻³ to 6 × 10⁻³ of its maximum; with δ = 1 the
+  difference is 4 × 10⁻⁷ and the matrices have the same number of entries. `meta.txt` records the
+  cutoff, so folders of earlier runs are not continued by mistake.
 
 ## Other examples
 
@@ -450,10 +485,12 @@ for P ≤ 401: largest moment difference 1.2 × 10⁻¹⁴ in `ComplexF64` and 1
   running finish first; since 0.7.1 also in the CPU drivers).
 - `drop > 0` and `ComplexF32` change the computed LDoS by the measured amounts above; neither is
   covered by the error estimates of the manuscript.
-- The manuscript (Section 4.5 and its error estimates) is written for the Jackson kernel.
-  `DeltaChebyshev` is an alternative evaluation of the same moments and is not covered by it.
-  `Gaussian` evaluates the Gaussian regularisation of Section 2.5 itself, with the bound of
-  Proposition 5 of the KPM error note (not yet in the manuscript).
+- The manuscript and its error estimates are written for the Gaussian regularisation δ_ε of
+  Section 2.5, which `Gaussian` (the default kernel) evaluates from P moments, with the bound of
+  `truncation_bound` for the terms left out. `Jackson` (the method of the arXiv version) and
+  `DeltaChebyshev` are other evaluations of the same moments and are not covered by these estimates.
+- The truncated Gaussian series is not a positive kernel: the density can be slightly negative in
+  gaps, by at most `truncation_bound`.
 - The W and L of sets 1 and 2 in `ANGLE_SETS` are the manuscript's values; (5.3)–(5.5) evaluated
   for a = 1.42√3 Å give 0.4748, 19.43 and 0.3777, 30.60 (fourth-digit difference).
 - `claim_directory` compares `meta.txt` as text, so a folder is refused when a parameter is passed

@@ -2,9 +2,13 @@
 #
 # For a Hermitian matrix A with σ(sA) ⊂ (−1, 1), the P Chebyshev moments
 # μ_n = ∑_c [T_n(sA)]_{cc}, n = 0, …, P − 1, of a set of start orbitals c give a regularised
-# density ∑_c [k(E, A)]_{cc}. Two regularisation kernels k use the same moments:
+# density ∑_c [k(E, A)]_{cc}. Three regularisation kernels k use the same moments:
 #
-# `Jackson()` (default), the kernel polynomial method of the manuscript,
+# `Gaussian(ε)`, the truncated Chebyshev expansion of the Gaussian δ_ε of Section 2.5 of the
+# manuscript (KPM error note of 16 November 2026, Section 4). It is the regularisation of the
+# manuscript and the default, with ε = 4/(sP) (`default_kernel`);
+#
+# `Jackson()`, the kernel polynomial method of the arXiv version,
 #
 #   ∑_c [δ^P_KPM(E, A)]_{cc} = s/(π √(1 − (sE)²)) ∑_{n=0}^{P−1} g_n^P μ_n T_n(sE)      (4.33)
 #
@@ -13,10 +17,7 @@
 #
 # `DeltaChebyshev(η, m)`, the high-order regularized delta-Chebyshev method of Yi, Massatt,
 # Horning, Luskin, Pixley and Kaye (arXiv:2512.03149), with a rational kernel of order m at the
-# smoothing parameter η;
-#
-# `Gaussian(ε)`, the truncated Chebyshev expansion of the Gaussian δ_ε of Section 2.5 of the
-# manuscript (KPM error note of 16 November 2026, Section 4).
+# smoothing parameter η.
 
 """
     Kernel
@@ -24,9 +25,11 @@
 The regularisation of a density computed from Chebyshev moments, chosen with the keyword `kernel`
 of [`kpm_density`](@ref), [`momentum_ldos`](@ref), [`moire_dos`](@ref) and [`brillouin_dos`](@ref):
 
-- [`Jackson`](@ref)`()`, the default: the Jackson kernel of the manuscript, eqs. (4.33), (4.34);
-- [`DeltaChebyshev`](@ref)`(η, m)`: the rational kernel of order m of arXiv:2512.03149;
-- [`Gaussian`](@ref)`(ε)`: the Gaussian δ_ε of width ε, expanded in Chebyshev polynomials.
+- [`Gaussian`](@ref)`(ε)`: the Gaussian δ_ε of width ε, expanded in Chebyshev polynomials, the
+  regularisation of the manuscript. It is the default (`kernel = nothing`), with the width
+  ε = 4/(sP) of [`default_kernel`](@ref);
+- [`Jackson`](@ref)`()`: the Jackson kernel of the arXiv version, eqs. (4.33), (4.34);
+- [`DeltaChebyshev`](@ref)`(η, m)`: the rational kernel of order m of arXiv:2512.03149.
 
 The moments μ_n are the same for all of them, so a stored set of moments can be evaluated with any.
 """
@@ -35,7 +38,7 @@ abstract type Kernel end
 """
     Jackson()
 
-The Jackson kernel of the kernel polynomial method (manuscript, eqs. (4.33), (4.34)): the density
+The Jackson kernel of the kernel polynomial method (arXiv version, eqs. (4.33), (4.34)): the density
 is s/(π√(1 − (sE)²)) ∑_n g_n^P μ_n T_n(sE) with the coefficients [`jackson`](@ref). It is positive,
 and its resolution ε_P = π/(sP) is fixed by the number P of moments.
 """
@@ -123,6 +126,22 @@ end
 Base.show(io::IO, K::Gaussian) = print(io, "Gaussian(", K.ε, ")")
 
 """
+    default_kernel(s, P) -> Gaussian(4/(sP))
+
+The kernel of [`kpm_density`](@ref), [`momentum_ldos`](@ref), [`moire_dos`](@ref) and
+[`brillouin_dos`](@ref) when the keyword `kernel` is not given (`kernel = nothing`): the Gaussian
+δ_ε expanded in Chebyshev polynomials ([`Gaussian`](@ref)), with the width ε = 4/(sP) that the
+manuscript uses for P moments at the scale s. With P sε = 4 the terms left out are at most
+1.6 × 10⁻⁴ of the peak value 1/(ε√(2π)) ([`truncation_bound`](@ref)). To fix the width ε instead,
+pass `kernel = Gaussian(ε)` with P ≥ 4/(sε).
+"""
+default_kernel(s::Real, P::Integer) = Gaussian(4 / (s * P))
+
+# The kernel selected by the keyword `kernel`: `nothing` selects the default kernel.
+selected_kernel(K::Kernel, ::Real, ::Integer) = K
+selected_kernel(::Nothing, s::Real, P::Integer) = default_kernel(s, P)
+
+"""
     jackson(P) -> g
 
 Jackson coefficients of eq. (4.34), g[n+1] = g_n^P for n = 0, …, P − 1:
@@ -139,7 +158,7 @@ end
     kpm_resolution(s, P[, kernel]) -> ε
 
 The parameter (eV) that sets the energy resolution of the density from P moments at the scale s:
-the nominal resolution ε_P = π/(sP) of the Jackson kernel (Section 4.5; default), the smoothing
+the nominal resolution ε_P = π/(sP) of the Jackson kernel (Section 4.5; the method without `kernel`), the smoothing
 parameter η of a [`DeltaChebyshev`](@ref) kernel, and the width ε of a [`Gaussian`](@ref) kernel;
 the last two do not depend on P. They are not widths of the same kind. A Gaussian of width ε has
 the full width at half maximum 2.35ε. The full width at half maximum of the kernel is 2.38 ε_P for Jackson
@@ -153,11 +172,12 @@ kpm_resolution(::Real, ::Integer, K::DeltaChebyshev) = K.η
 kpm_resolution(::Real, ::Integer, K::Gaussian) = K.ε
 
 """
-    kpm_density!(ρ, μ, s, E; kernel = Jackson()) -> ρ
-    kpm_density(μ, s, E; kernel = Jackson()) -> ρ
+    kpm_density!(ρ, μ, s, E; kernel = nothing) -> ρ
+    kpm_density(μ, s, E; kernel = nothing) -> ρ
 
 The regularised density ∑_c [k(E, A)]_{cc} (1/eV) at the energies `E` (eV) from the moments
-`μ[n+1]` = μ_n = ∑_c [T_n(sA)]_{cc}, n = 0, …, P − 1, P = `length(μ)`.
+`μ[n+1]` = μ_n = ∑_c [T_n(sA)]_{cc}, n = 0, …, P − 1, P = `length(μ)`. Without `kernel`
+(`kernel = nothing`) the kernel is [`default_kernel`](@ref)`(s, P)` = `Gaussian(4/(sP))`.
 
 `kernel = Jackson()`: the KPM density (4.33),
 
@@ -200,12 +220,12 @@ with g_j computed once for all energies, at the nodes from the lowest to the hig
 every E; for a wide energy grid this is nearly all M nodes). [`truncation_bound`](@ref) bounds the terms left out
 and the aliasing together; P sε ≥ 4 makes both small. `E` is not restricted.
 """
-function kpm_density!(ρ::AbstractVector, μ::AbstractVector, s::Real, E; kernel::Kernel = Jackson())
+function kpm_density!(ρ::AbstractVector, μ::AbstractVector, s::Real, E; kernel::Union{Nothing,Kernel} = nothing)
     s > 0 || throw(ArgumentError("the scale s = $s must be positive"))
-    return kpm_density!(ρ, μ, s, E, kernel)
+    return kpm_density!(ρ, μ, s, E, selected_kernel(kernel, s, length(μ)))
 end
 
-kpm_density(μ::AbstractVector, s::Real, E; kernel::Kernel = Jackson()) =
+kpm_density(μ::AbstractVector, s::Real, E; kernel::Union{Nothing,Kernel} = nothing) =
     kpm_density!(zeros(length(E)), μ, s, E; kernel)
 
 function kpm_density!(ρ::AbstractVector, μ::AbstractVector, s::Real, E, ::Jackson)

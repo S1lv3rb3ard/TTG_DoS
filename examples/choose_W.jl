@@ -6,7 +6,7 @@
 # At a few momenta of the line cut the momentum LDoS F_W(q, ·) (the average of (4.36) over the
 # six zero-label orbitals) is computed for every candidate W and for the reference W_ref, all at
 # the same L, P, arithmetic and threshold, and at the common KPM scale s = (1 − δ_s)/B_H with B_H
-# from W_ref (so the Jackson kernel, and ε_P, are the same for every W). The W-difference of a
+# from W_ref (so the kernel and its width are the same for every W). The W-difference of a
 # candidate is the largest over the sampled momenta of the relative difference (5.2) to W_ref on
 # Σ = [−0.2, 0.2] eV.
 #
@@ -30,8 +30,8 @@ using UnrelaxedTTG, CUDA, Printf, LinearAlgebra, SparseArrays
 # used here, so this file can be included on its own.
 #
 # The keyword `kernel` of `choose_W` and `sweep_L` selects the regularisation of the LDoS that is
-# compared: `Jackson()` (default, as described above), `DeltaChebyshev(η, m)` (arXiv:2512.03149) or
-# `Gaussian(ε)` (the Gaussian δ_ε expanded in Chebyshev polynomials).
+# compared: `Gaussian(ε)` (the Gaussian δ_ε of the manuscript expanded in Chebyshev polynomials; the
+# default, with ε = 4/(sP)), `Jackson()` (arXiv version) or `DeltaChebyshev(η, m)` (arXiv:2512.03149).
 
 include(joinpath(@__DIR__, "kernel_argument.jl"))            # kernel_text
 
@@ -61,15 +61,16 @@ gpu_format(H, present, s, B_H; precision = ComplexF32, drop = 1e-5) =
     SlicedELL(UnrelaxedTTG.scaled(drop > 0 ? droptol!(copy(H), drop) : H, s, B_H), precision; reach = present)
 
 """
-    gpu_ldos(H, present, s, B_H, P; precision, drop, E, kernel = Jackson()) -> (F, seconds, μ)
-    gpu_ldos(S::SlicedELL, present, s, P; E, kernel = Jackson()) -> (F, seconds, μ)
+    gpu_ldos(H, present, s, B_H, P; precision, drop, E, kernel = nothing) -> (F, seconds, μ)
+    gpu_ldos(S::SlicedELL, present, s, P; E, kernel = nothing) -> (F, seconds, μ)
 
-F(E) = (1/6) ∑ over the zero-label orbitals of [δ^P_KPM(E, H)]_cc (or of the kernel `kernel`) on the energies E, from moments
+F(E) = (1/6) ∑ over the zero-label orbitals of [δ^P(E, H)]_cc with the regularisation of the kernel `kernel`
+(default: the Gaussian δ_ε with ε = 4/(sP), `default_kernel`) on the energies E, from moments
 computed on the GPU at the scale s after removing the entries with |h| ≤ drop (eV). The second
 form takes the matrix already in the GPU format (`gpu_format`). `seconds` is the time of the
 upload and the recurrence.
 """
-function gpu_ldos(S::SlicedELL, present, s, P; E, kernel = Jackson())
+function gpu_ldos(S::SlicedELL, present, s, P; E, kernel = nothing)
     t = time()
     H̃ = gpu_matrix(S)
     μ = chebyshev_moments(H̃, present, P)
@@ -77,7 +78,7 @@ function gpu_ldos(S::SlicedELL, present, s, P; E, kernel = Jackson())
     seconds = time() - t
     return kpm_density(μ, s, E; kernel) ./ 6, seconds, μ
 end
-gpu_ldos(H, present, s, B_H, P; precision = ComplexF32, drop = 1e-5, E, kernel = Jackson()) =
+gpu_ldos(H, present, s, B_H, P; precision = ComplexF32, drop = 1e-5, E, kernel = nothing) =
     gpu_ldos(gpu_format(H, present, s, B_H; precision, drop), present, s, P; E, kernel)
 
 zero_orbitals(window) = [o for t in 1:3 for o in orbitals(zero_label(window, t)) if zero_label(window, t) > 0]
@@ -168,11 +169,11 @@ end
 function run_choose_W(; set::Int, L::Real, P::Int, candidates, W_ref::Real, Nq::Int = 60,
                   momenta = 1:30:(5Nq + 1), floor_momenta = (first(momenta), momenta[cld(length(momenta), 2)]),
                   precision::Type = ComplexF32, drop::Real = 1e-5,
-                  E = range(-0.2, 0.2; length = 4001), log::IO = stdout, directory = nothing, kernel = Jackson(),
+                  E = range(-0.2, 0.2; length = 4001), log::IO = stdout, directory = nothing, kernel = nothing,
                   interlayer::Symbol = DEFAULT_INTERLAYER, ahead::Int = 3)
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
-    model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+    model = Model(stack; CUTOFF..., interlayer)
     path = linecut(stack, Nq)
     B_H, _ = spectral_bound(model, W_ref)
     s = 0.95 / B_H
@@ -189,7 +190,7 @@ function run_choose_W(; set::Int, L::Real, P::Int, candidates, W_ref::Real, Nq::
             println(io, "theta ", join(θ, " ")); println(io, "L ", L); println(io, "P ", P); println(io, "B_H ", B_H)
             println(io, "s ", s); println(io, "W_ref ", W_ref); println(io, "candidates ", join(Ws, " "))
             println(io, "Nq ", Nq); println(io, "momenta ", join(momenta, " ")); println(io, "precision ", precision)
-            println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5")
+            println(io, "drop_eV ", drop); println(io, "tau ", CUTOFF.τ); println(io, "delta ", CUTOFF.δ)
             interlayer_meta(io, interlayer)
         end
         claim_directory(directory, meta; lock = false)   # locked by choose_W; throws if the folder holds moments of other parameters
@@ -251,10 +252,10 @@ afterwards with other kernels or fewer moments.
 """
 function sweep_L(; set::Int, W::Real, Ls, L_ref::Real, P::Int, B_H::Real, Nq::Int = 60, momenta = 1:60:(5Nq + 1),
                  precision::Type = ComplexF32, drop::Real = 1e-5, E = range(-0.2, 0.2; length = 4001), log::IO = stdout,
-                 kernel = Jackson(), interlayer::Symbol = DEFAULT_INTERLAYER, ahead::Int = 3, directory = nothing)
+                 kernel = nothing, interlayer::Symbol = DEFAULT_INTERLAYER, ahead::Int = 3, directory = nothing)
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
-    model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+    model = Model(stack; CUTOFF..., interlayer)
     path = linecut(stack, Nq)
     s = 0.95 / B_H
     Ls = sort(collect(Float64, Ls))
@@ -264,7 +265,7 @@ function sweep_L(; set::Int, W::Real, Ls, L_ref::Real, P::Int, B_H::Real, Nq::In
             println(io, "theta ", join(θ, " ")); println(io, "W ", W); println(io, "P ", P); println(io, "B_H ", B_H)
             println(io, "s ", s); println(io, "L_ref ", L_ref); println(io, "Ls ", join(Ls, " "))
             println(io, "Nq ", Nq); println(io, "momenta ", join(momenta, " ")); println(io, "precision ", precision)
-            println(io, "drop_eV ", drop); println(io, "tau 8.5"); println(io, "delta 6.5")
+            println(io, "drop_eV ", drop); println(io, "tau ", CUTOFF.τ); println(io, "delta ", CUTOFF.δ)
             interlayer_meta(io, interlayer)
         end
         claim_directory(directory, meta)

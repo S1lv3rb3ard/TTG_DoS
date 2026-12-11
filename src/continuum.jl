@@ -22,12 +22,18 @@ function dirac_velocity(shells::Shells, stack::Stack{T}; t::Integer = 2, dk::Rea
 end
 
 """
-    ContinuumModel(stack; v_F = dirac_velocity(Shells(stack.a), stack), ω₀ = 0.07, ω₁ = 0.11)
+    ContinuumModel(stack; v_F = dirac_velocity(Shells(stack.a), stack), ω₀ = 0.104, ω₁ = 0.104)
 
 The continuum model of Appendix G for the K valley: rotated Dirac blocks with velocity `v_F`
 (eV Å) and the three tunnelling matrices T^{(n)} with AA and AB strengths `ω₀`, `ω₁` (eV)
 between the layer pairs 1–2 and 2–3. The default `v_F` is that of the tight-binding intralayer
-model (Jung–MacDonald Table I), so that the two models share the Dirac velocity.
+model (Jung–MacDonald Table I), so that the two models share the Dirac velocity. The default
+ω₀ = ω₁ = 0.104 eV is fitted to the default tight-binding model: for the three momentum transfers
+of length ‖K‖₂ its interlayer block has four entries of the same modulus, 0.10406 to 0.10473 eV
+for the pairs of layers of the angle sets 1, 2, 5 and 6 (the isotropic V₀ gives 0.124 eV, the
+sixfold term lowers it by 0.020 eV, and the threefold term adds an imaginary part of 4 to 8 meV
+that the continuum model does not have). Until version 0.8 the defaults were ω₀ = 0.07,
+ω₁ = 0.11 eV.
 
 [`hamiltonian`](@ref) assembles it on the labels of a [`Window`](@ref), and
 [`spectral_bound`](@ref) bounds its norm, so the line-cut and LDoS drivers accept it in place
@@ -41,8 +47,8 @@ struct ContinuumModel{T<:Real}
     E_D::T
 end
 
-function ContinuumModel(stack::Stack{T}; v_F::Real = dirac_velocity(Shells(stack.a), stack), ω₀::Real = 0.07,
-        ω₁::Real = 0.11) where {T}
+function ContinuumModel(stack::Stack{T}; v_F::Real = dirac_velocity(Shells(stack.a), stack), ω₀::Real = 0.104,
+        ω₁::Real = 0.104) where {T}
     v_F > 0 || throw(ArgumentError("v_F must be positive"))
     ω₀ ≥ 0 && ω₁ ≥ 0 || throw(ArgumentError("ω₀ and ω₁ must be nonnegative"))
     return ContinuumModel{T}(stack, T(v_F), T(ω₀), T(ω₁), zero(T))
@@ -78,7 +84,7 @@ The continuum Hamiltonian of Appendix G on the labels of `window` (all three lay
 valley, K̃_t = K_t). The intralayer block of a label x of layer t is the rotated Dirac operator
 at the shifted momentum ζ(x) of eq. (4.7),
 
-    [0  −v_F e^{−iθ_t}(ζ₁ + iζ₂);  −v_F e^{iθ_t}(ζ₁ − iζ₂)  0],
+    [0  v_F e^{−iθ_t}(ζ₁ + iζ₂);  v_F e^{iθ_t}(ζ₁ − iζ₂)  0],
 
 and a label x of layer a ∈ {1, 2} is coupled to the labels y of layer b = a + 1 with the same
 spectator vector G_l and
@@ -89,10 +95,18 @@ by T^{(n)} ([`tunnelling`](@ref)); for n = 1 the momentum K_b + ζ(y) equals K_a
 matrix is Hermitian. Labels whose partner is not in the window lose that coupling, as in the
 tight-binding truncation.
 
-The conventions (ζ in place of a reflected momentum, the sign of the momentum transfer and the
-orientation of the rotation) were fixed by comparison with the first-order Taylor expansion of
-the tight-binding model at weak coupling; the MATLAB code of TTG_DoS uses the reflected
-momentum S(x) − (q − K_t), which does not reproduce that expansion (see the tests).
+The conventions (ζ in place of a reflected momentum, the sign of the momentum transfer, the
+orientation of the rotation and the sign of the Dirac block) are those of the first-order Taylor
+expansion of the tight-binding model: with the threefold term of the interlayer hopping removed
+and the first-shell blocks scaled to the modulus ω₀ = ω₁, the two matrices have the same
+spectrum on a window (see the tests). The MATLAB code of TTG_DoS uses the reflected momentum
+S(x) − (q − K_t), which does not reproduce that expansion. Until version 0.8 the Dirac block had
+the opposite sign. That matrix is −D H D with D = ±1 on the layers, so its spectrum and its
+momentum LDoS are those of this model with E replaced by −E. The earlier test, at a tenth of the
+coupling on the twelve eigenvalues nearest to zero, preferred that sign, but it does not decide:
+which of two eigenvalues near ±E is the twelfth depends on terms below 1 meV (here the threefold
+term of the interlayer hopping). On the whole spectrum of a window the present sign is 9 to 14
+times closer to the Taylor expansion at a tenth of the coupling, and exact without that term.
 """
 function hamiltonian(model::ContinuumModel{T}, window::Window{T}) where {T}
     stack, q = model.stack, window.q
@@ -107,8 +121,8 @@ function hamiltonian(model::ContinuumModel{T}, window::Window{T}) where {T}
         ζ = window.ζ[s]
         θ = deg2rad(stack.θ[x.layer])
         k₊ = complex(ζ[1], ζ[2])
-        push!(I, 2s - 1); push!(J, 2s); push!(V, -model.v_F * cis(-θ) * k₊)
-        push!(I, 2s); push!(J, 2s - 1); push!(V, -model.v_F * cis(θ) * conj(k₊))
+        push!(I, 2s - 1); push!(J, 2s); push!(V, model.v_F * cis(-θ) * k₊)
+        push!(I, 2s); push!(J, 2s - 1); push!(V, model.v_F * cis(θ) * conj(k₊))
     end
     for a in 1:2
         b, l = a + 1, a == 1 ? 3 : 1

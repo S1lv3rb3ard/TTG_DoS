@@ -35,7 +35,7 @@ length(ARGS) ≤ 7 || throw(ArgumentError("unexpected arguments $(ARGS[8:end])")
 length(ARGS) == 7 && ((W, L) = (parse(Float64, ARGS[6]), parse(Float64, ARGS[7])))      # optional override
 
 stack = Stack(1.42 * √3, θ)
-model = Model(stack; τ = 8.5, δ = 6.5, interlayer)
+model = Model(stack; CUTOFF..., interlayer)
 path = linecut(stack, Nq)
 δ_s = 0.05
 B_W, 𝔍 = spectral_bound(model, W)
@@ -45,7 +45,7 @@ s = (1 - δ_s) / B_H
 meta = sprint() do io
     println(io, "theta ", join(θ, " ")); println(io, "W ", W); println(io, "L ", L); println(io, "P ", P)
     println(io, "Nq ", Nq); println(io, "B_H ", B_H); println(io, "J ", 𝔍); println(io, "delta_s ", δ_s); println(io, "s ", s)
-    println(io, "tau 8.5"); println(io, "delta 6.5"); println(io, "table I, Dirac shift E_D ", model.E_D)
+    println(io, "tau ", CUTOFF.τ); println(io, "delta ", CUTOFF.δ); println(io, "table I, Dirac shift E_D ", model.E_D)
     interlayer_meta(io, interlayer)
     println(io, "ticks ", join(path.ticks, " ")); println(io, "arclength ", join(path.s, " "))
 end

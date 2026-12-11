@@ -22,11 +22,15 @@ other layers in increasing order; label s of a `Window` carries the orbitals
 Typical use:
 
     stack  = Stack(1.42√3, (-1.4, 0.0, 2.8))
-    model  = Model(stack; τ = 8.5, δ = 6.5)
+    model  = Model(stack; CUTOFF...)                  # τ = 8.5, δ = 1 Å⁻¹, the cutoff of the manuscript
     q      = stack.K[2]
     window = Window(stack, q, 0.4742, 19.40)
     H      = hamiltonian(model, window)                  # sparse Ĥ_q^{(τ,W,L)}
     ldos   = momentum_ldos(model, [q], range(-0.2, 0.2; length = 401); W = 0.4742, L = 19.40, P = 2000)
+
+The momentum LDoS is regularised with the Gaussian δ_ε of Section 2.5 of the manuscript, expanded in
+Chebyshev polynomials; without the keyword `kernel` its width is ε = 4/(sP) (`default_kernel`,
+`ldos.resolution`), and `kernel = Gaussian(ε)` fixes ε.
 
 On a GPU (after `using CUDA`, which loads the extension `UnrelaxedTTGCUDAExt`) the Chebyshev
 recurrence of Section 4.5 runs on the device; the windows and the assembly stay on the CPU:
@@ -37,26 +41,27 @@ recurrence of Section 4.5 runs on the device; the windows and the assembly stay 
     c      = [o for t in 1:3 for o in orbitals(zero_label(window, t))]   # the six zero-label orbitals
     S      = SlicedELL(H̃, ComplexF32; reach = c)          # the rows reachable from c, in GPU storage (or ComplexF64)
     μ      = chebyshev_moments(gpu_matrix(S), c, 2000)
-    F      = kpm_density(μ, s, range(-0.2, 0.2; length = 401)) ./ 6      # momentum LDoS (4.36)
+    F      = kpm_density(μ, s, range(-0.2, 0.2; length = 401)) ./ 6      # momentum LDoS, Gaussian δ_ε with ε = 4/(sP)
 
 The interlayer hopping is, by default (`DEFAULT_INTERLAYER`, since version 0.6.0), the analytic
 refit of orders (6, 7) of the Fang–Kaxiras threefold and sixfold terms, whose Fourier transform
 decays like a Gaussian (the model adopted for the manuscript on 20 November 2026). Fang–Kaxiras
-itself is `Model(stack; τ = 8.5, δ = 6.5, interlayer = :fang_kaxiras)`, the coarser refit of
+itself is `Model(stack; CUTOFF..., interlayer = :fang_kaxiras)`, the coarser refit of
 orders (2, 3) `interlayer = :analytic_refit`.
 
-The same moments can be evaluated with the high-order delta-Chebyshev kernel of arXiv:2512.03149
-or with a Gaussian instead of the Jackson kernel (keyword `kernel` of `kpm_density`, `momentum_ldos`, `moire_dos`,
-`brillouin_dos`; the default `Jackson()` is the method of the manuscript):
+The same moments can be evaluated with another kernel (keyword `kernel` of `kpm_density`,
+`momentum_ldos`, `moire_dos`, `brillouin_dos`). The default (since version 0.9.0) is the method of
+the manuscript, the Gaussian δ_ε of Section 2.5 expanded in Chebyshev polynomials, with ε = 4/(sP);
+a wider Gaussian from the same moments (width ε independent of P, P sε ≥ 4 recommended):
+
+    K      = Gaussian(0.009)                              # ε = 9 meV
+    F      = kpm_density(μ, s, range(-0.2, 0.2; length = 401); kernel = K) ./ 6
+    b      = truncation_bound(K, s, range(-0.2, 0.2; length = 401), length(μ))   # are P moments enough for this ε?
+
+the Jackson kernel of the arXiv version (the default before version 0.9.0), `kernel = Jackson()`;
+or the high-order delta-Chebyshev kernel of arXiv:2512.03149:
 
     K      = DeltaChebyshev(0.03, 6)                      # η = 30 meV ≈ 15/(sP), order m = 6
-    F      = kpm_density(μ, s, range(-0.2, 0.2; length = 401); kernel = K) ./ 6
-    b      = truncation_bound(K, s, range(-0.2, 0.2; length = 401), length(μ))   # are P moments enough for this η?
-
-or with the Gaussian δ_ε of Section 2.5 itself, expanded in Chebyshev polynomials (the
-regularisation of the error estimate; width ε independent of P, P sε ≥ 4 recommended):
-
-    K      = Gaussian(4 / (s * length(μ)))                # ε = 4/(sP)
     F      = kpm_density(μ, s, range(-0.2, 0.2; length = 401); kernel = K) ./ 6
 
 (here every zero label is in the window; in general keep only those with `zero_label(window, t) > 0`,
@@ -84,7 +89,7 @@ include("window.jl")          # labels, W- and L-truncation, connectedness searc
 include("hamiltonian.jl")     # Model and the assembly of Ĥ_q^{(τ,W,L)}
 include("continuum.jl")       # continuum model of Appendix G on the same windows
 include("reference.jl")       # slow reference implementations for tests
-include("kpm.jl")             # Chebyshev moments; densities with the Jackson, delta-Chebyshev or Gaussian kernel
+include("kpm.jl")             # Chebyshev moments; densities with the Gaussian (default), Jackson or delta-Chebyshev kernel
 include("sell.jl")            # reachable rows and sliced ELLPACK storage for the GPU recurrence
 include("parameters.jl")     # angle triples of Section 5, output folders of the drivers
 include("dos.jl")             # momentum LDoS, Brillouin-zone and moiré-cell DoS
@@ -97,12 +102,12 @@ export Shells, jung_macdonald, bloch, dirac_energy, intralayer_bound, band_gap
 export InterlayerModel, InterlayerParameters, FANG_KAXIRAS, AnalyticRefit, ANALYTIC_REFIT, ANALYTIC_REFIT_6_7, INTERLAYER_MODELS, DEFAULT_INTERLAYER, interlayer_model
 export interlayer_hopping, closed_form_hankel, HankelTable, hankel, fourier_hopping
 export Label, Window, zero_label, shifted_momentum, momentum, dimension, orbitals, search_window
-export Model, hamiltonian, interlayer_entry, neighbours, interlayer_row_sum, spectral_bound, restrict
+export Model, CUTOFF, hamiltonian, interlayer_entry, neighbours, interlayer_row_sum, spectral_bound, restrict
 export ContinuumModel, dirac_velocity, tunnelling
 export ANGLE_SETS, triple_parameters, claim_directory, lock_directory, unlock_directory, moments_complete, write_moments, run_jobs
 export reference_hamiltonian, reference_fourier_hopping, reference_bloch, gaussian_density, reference_moments
 export jackson, kpm_density, kpm_density!, chebyshev_moments, kpm_resolution, gpu_matrix
-export Jackson, DeltaChebyshev, Gaussian, truncation_bound
+export Jackson, DeltaChebyshev, Gaussian, default_kernel, truncation_bound
 export SlicedELL, reachable
 export Linecut, linecut, momentum_ldos, moire_cell, moire_dos, brillouin_dos
 export Boundary, boundary, transfer_norm, flux_bound, escape_norm, posteriori_bound, bracket_bound

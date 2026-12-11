@@ -6,7 +6,7 @@ include(joinpath(here, "examples", "moire_dos_gpu.jl"))
 
 W, L, N, P = 0.30, 20.0, 2, 256
 stack = Stack(1.42 * √3, (-1.4, 0.0, 2.8))
-model = Model(stack; τ = 8.5, δ = 6.5)
+model = Model(stack; CUTOFF...)
 B_H = spectral_bound(model, W)[1]
 E = range(-0.2, 0.2; length = 401)
 t = @elapsed cpu = moire_dos(model, E; W, L, N, P, B_H)

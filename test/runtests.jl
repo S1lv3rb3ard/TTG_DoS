@@ -455,9 +455,16 @@ end
     end
 end
 
+@testset "cutoff of the manuscript" begin
+    @test CUTOFF == (τ = 8.5, δ = 1.0)
+    @test momentum_cutoff(sqrt(19) * stack.Knorm, CUTOFF.τ, CUTOFF.δ) == 1       # shells up to √19 ‖K‖₂ in full
+    @test Model(stack; CUTOFF...).δ == 1.0
+end
+
 @testset "continuum model (Appendix G)" begin
     st = stack
-    cm = ContinuumModel(st)
+    cm = ContinuumModel(st; ω₀ = 0.07, ω₁ = 0.11)
+    @test ContinuumModel(st).ω₀ == ContinuumModel(st).ω₁ == 0.104          # the fitted default
     @test cm.v_F ≈ dirac_velocity(Shells(st.a), st)
     @test 5.0 < cm.v_F < 6.0
     @test tunnelling(cm, 1) ≈ [0.07 0.11; 0.11 0.07]
@@ -486,7 +493,8 @@ end
     # at weak coupling the model equals the first-order Taylor expansion of the tight-binding model
     # (intralayer blocks linearized at each label's Dirac point, interlayer ĥ(p) frozen at ‖p‖₂ = ‖K‖₂,
     # only the three shortest p), up to the anisotropy of the intralayer model
-    function taylor(window, c; dk = 1e-6)
+    # `modulus` > 0 scales every interlayer block to entries of that modulus
+    function taylor(window, c; dk = 1e-6, model = model, modulus = 0.0)
         q = window.q; n = dimension(window)
         I, J, V = Int[], Int[], ComplexF64[]
         for (s, x) in enumerate(window.labels)
@@ -500,6 +508,7 @@ end
                 norm(p) < 2.5 || return
                 s′ = get(window.index, y, 0); s′ == 0 && return
                 blk = c * U.coupling(model, t, b, st.Knorm * p / norm(p), G′ₐ, φ_b)
+                modulus > 0 && (blk = blk .* (modulus / abs(blk[1, 1])))
                 for β in 1:2, α in 1:2
                     push!(I, 2s - 2 + α); push!(J, 2s′ - 2 + β); push!(V, blk[α, β])
                     push!(I, 2s′ - 2 + β); push!(J, 2s - 2 + α); push!(V, conj(blk[α, β]))
@@ -508,15 +517,38 @@ end
         end
         return sparse(I, J, V, n, n)
     end
-    levels(H) = (e = eigvals(Hermitian(Matrix(H))); sort(e[sortperm(abs.(e))][1:12]))
+    # At a tenth of the coupling the model follows that expansion on the whole spectrum of a window (eigenvalues in
+    # increasing order), within the size of the threefold term of the interlayer hopping, which the continuum model
+    # does not have; its mirror image E ↦ −E (the sign of the Dirac block until version 0.8) does not.
+    # The twelve eigenvalues nearest to zero, which this test compared until version 0.8, do not decide between the
+    # two: which of two eigenvalues near ±E is the twelfth depends on terms below 1 meV.
+    spectrum(H) = eigvals(Hermitian(Matrix(H)))
     w = abs(interlayer_entry(model, 1, 2, st.K[1])[1, 1])
     for q in (st.K[1], st.K[2])
         wq = Window(st, q, 0.25, 12.0)
-        reference = levels(taylor(wq, 0.1))
-        uncoupled = levels(taylor(wq, 0.0))
-        continuum = levels(hamiltonian(ContinuumModel(st; ω₀ = 0.1w, ω₁ = 0.1w), wq))
-        @test maximum(abs.(reference - uncoupled)) > 0.01           # the coupling moves the levels by > 10 meV
-        @test maximum(abs.(reference - continuum)) < 5e-4          # the continuum model follows within 0.5 meV
+        reference = spectrum(taylor(wq, 0.1))
+        uncoupled = spectrum(taylor(wq, 0.0))
+        continuum = spectrum(hamiltonian(ContinuumModel(st; ω₀ = 0.1w, ω₁ = 0.1w), wq))
+        @test maximum(abs.(reference - uncoupled)) > 3e-3           # the coupling moves the levels by more than 3 meV
+        @test maximum(abs.(reference - continuum)) < 1.5e-3         # the continuum model follows within 1.5 meV
+        @test maximum(abs.(reference + reverse(continuum))) > 5e-3  # its mirror image does not
+    end
+    # at full coupling: without the threefold term Ṽ₃ the first-shell blocks of the tight-binding model are real;
+    # scaled to the modulus ω₀ = ω₁ = 0.104 eV, its first-order Taylor expansion has the spectrum and the momentum
+    # LDoS of the continuum model, and not the mirrored spectrum
+    r = ANALYTIC_REFIT_6_7
+    real_shell = Model(st; τ = 8.5, δ = 6.5, parameters = AnalyticRefit(r.t₀, r.ξ₀, r.κ₀, r.β₃, map(zero, r.v₃), r.β₆, r.v₆))
+    @test maximum(abs ∘ imag, interlayer_entry(real_shell, 1, 2, st.K[1])) < 1e-12
+    @test maximum(abs ∘ imag, interlayer_entry(model, 1, 2, st.K[1])) > 1e-3
+    for q in (st.K[1], st.K[2] + U.Vec2(0.013, 0.021))
+        wq = Window(st, q, 0.20, 8.0)
+        c = [o for t in 1:3 for o in orbitals(zero_label(wq, t))]
+        T₀ = eigen(Hermitian(Matrix(taylor(wq, 1.0; model = real_shell, modulus = 0.104))))
+        C = eigen(Hermitian(Matrix(hamiltonian(ContinuumModel(st), wq))))
+        @test maximum(abs.(T₀.values - C.values)) < 1e-7
+        @test maximum(abs.(T₀.values + reverse(C.values))) > 1e-3           # not the mirrored spectrum
+        density(F) = [sum(sum(abs2, view(F.vectors, c, n)) * exp(-(E - F.values[n])^2 / (2 * 0.003^2)) for n in eachindex(F.values)) for E in -0.2:0.002:0.2]
+        @test density(T₀) ≈ density(C) rtol = 1e-5
     end
     # a window whose Dirac points are not K_t is refused
     far = Window(st, st.K′[2], 0.25, 12.0)
@@ -544,14 +576,15 @@ end
     P = 300
     μ = chebyshev_moments(Ã, [7], P)
     θ = [π * (i - 1 / 2) / 4000 for i in 1:4000]                       # Chebyshev–Gauss rule in x = sE
-    ρ = kpm_density(μ, s, cos.(θ) ./ s)
+    ρ = kpm_density(μ, s, cos.(θ) ./ s; kernel = Jackson())
     @test sum(ρ .* sin.(θ)) * π / 4000 / s ≈ 1 atol = 1e-10
     @test minimum(ρ) > -1e-12
     # against the Gaussian-broadened density at the nominal resolution ε_P = π/(sP)
     E = range(-0.6 / s, 0.6 / s; length = 41)
     ε = kpm_resolution(s, P)
-    @test norm(kpm_density(μ, s, E) - gaussian_density(A, 7, E, ε)) < 0.1 * norm(gaussian_density(A, 7, E, ε))
-    @test_throws DomainError kpm_density(μ, s, [1.01 / s])
+    @test norm(kpm_density(μ, s, E; kernel = Jackson()) - gaussian_density(A, 7, E, ε)) < 0.1 * norm(gaussian_density(A, 7, E, ε))
+    @test_throws DomainError kpm_density(μ, s, [1.01 / s]; kernel = Jackson())
+    @test_throws DomainError kpm_density(μ, s, [NaN]; kernel = Jackson())
     @test_throws DomainError kpm_density(μ, s, [NaN])
     @test_throws DomainError kpm_density(μ, s, [NaN]; kernel = Gaussian(0.1 / s))
     @test_throws ArgumentError kpm_density(Float64[], s, [0.0]; kernel = Gaussian(0.1 / s))
@@ -633,7 +666,7 @@ end
         @test maximum(truncation_bound(K, s, E, P)) < 1e-8 * maximum(abs, exact)
         @test kpm_density!(zeros(101), μ, s, E; kernel = K) == ρ
     end
-    @test kpm_density(μ, s, E[2:end-1]; kernel = Jackson()) == kpm_density(μ, s, E[2:end-1])
+    @test kpm_density(μ, s, E[2:end-1]; kernel = Gaussian(4 / (s * P))) == kpm_density(μ, s, E[2:end-1])   # the default kernel
     @test kpm_resolution(s, P, Jackson()) == kpm_resolution(s, P) == π / (s * P)
     @test kpm_resolution(s, P, DeltaChebyshev(0.004, 6)) == 0.004
 
@@ -647,7 +680,7 @@ end
         @test m - 0.5 < order < m + 1.5
     end
     # the Jackson kernel on the same density: second order in 1/P
-    jackson_error(P) = abs(kpm_density([μ; zeros(P - 3)], 1.0, [0.3])[1] - semicircle(0.3))
+    jackson_error(P) = abs(kpm_density([μ; zeros(P - 3)], 1.0, [0.3]; kernel = Jackson())[1] - semicircle(0.3))
     @test 1.5 < log2(jackson_error(200) / jackson_error(400)) < 2.5
 end
 
@@ -741,7 +774,7 @@ end
     E = range(-0.4, 0.4; length = 81)
     q = [stack.K[2] + SVector(0.01, 0.02), stack.K[2] + SVector(0.3, 0.0), stack.K[1]]
     W, L, P = 0.2, 6.0, 256
-    result = momentum_ldos(model, q, E; W, L, P)
+    result = momentum_ldos(model, q, E; W, L, P, kernel = Jackson())
     @test size(result.ldos) == (3, 81)
     @test result.present == [3, 0, 3]                 # ‖K₁ − K₃‖ = 0.125 < W
     @test all(iszero, result.ldos[2, :])              # no zero label in the window: zero by (4.10)
@@ -752,7 +785,7 @@ end
     start = [o for t in 1:3 for o in orbitals(zero_label(window, t))]
     μ = reference_moments(result.s * H, start, P)
     @test result.μ[1, :] ≈ μ atol = 1e-10
-    @test result.ldos[1, :] ≈ kpm_density(μ, result.s, E) / 6
+    @test result.ldos[1, :] ≈ kpm_density(μ, result.s, E; kernel = Jackson()) / 6
     # the average is over the zero-label orbitals present in the window
     partial = momentum_ldos(model, [stack.K[1]], E; W = 0.05, L, P = 64)
     @test 1 ≤ partial.present[1] ≤ 3
@@ -781,7 +814,8 @@ end
     @test maximum(abs, gauss.ldos[1, :] - exact) ≤ maximum(truncation_bound(G, result.s, E, P)) + 1e-9
     # energies with |sE| ≥ 1: refused for Jackson, allowed for the other kernels (their densities are defined there)
     beyond = [0.0, 1.2 / result.s]
-    @test_throws DomainError momentum_ldos(model, q[1:1], beyond; W, L, P = 16)
+    @test_throws DomainError momentum_ldos(model, q[1:1], beyond; W, L, P = 16, kernel = Jackson())
+    @test isfinite(momentum_ldos(model, q[1:1], beyond; W, L, P = 16).ldos[1, 2])           # the default kernel
     @test momentum_ldos(model, q[1:1], beyond; W, L, P = 16, kernel = G).ldos[1, 2] ≈ 0 atol = 1e-12
     @test isfinite(momentum_ldos(model, q[1:1], beyond; W, L, P = 16, kernel = K).ldos[1, 2])
     path = linecut(stack, 4)
@@ -796,8 +830,8 @@ end
     W, L = 0.2, 13.0
     short = @test_logs (:warn, r"outside") moire_dos(model, E; W, L = 5.0, N = 1, P = 8)
     @test sum(short.missing) > 0                          # centre labels outside ℒ*(L) are reported
-    coarse = moire_dos(model, E; W, L, N = 2, P = 64)
-    fine = moire_dos(model, E; W, L, N = 6, P = 64)
+    coarse = moire_dos(model, E; W, L, N = 2, P = 64, kernel = Jackson())
+    fine = moire_dos(model, E; W, L, N = 6, P = 64, kernel = Jackson())
     @test sum(fine.missing) == 0
     @test fine.mass ≈ fine.disk_mass rtol = 0.02          # Riemann sum of the area of the disks
     @test abs(fine.mass - fine.disk_mass) ≤ abs(coarse.mass - coarse.disk_mass) + 1e-12
@@ -817,7 +851,7 @@ end
     @test fine.point_moments[1][2, :] ≈ μ atol = 1e-10
     @test_throws ArgumentError moire_dos(model, E; W = 0.1, L, N = 2, P = 8)      # √3 β_jk > W
     @test moire_cell(stack, 2; layer2 = 3)[2] == 3
-    grid = brillouin_dos(model, E; W, L, N = 6, P = 64)
+    grid = brillouin_dos(model, E; W, L, N = 6, P = 64, kernel = Jackson())
     @test grid.points == [2, 2, 2]                        # K_j and K′_j are grid points for 3 | N
     @test grid.mass ≈ 3 * 2 * 2 / (6 * 36)
     @test all(>(0), grid.ρ)
@@ -836,9 +870,52 @@ end
     # argument checks: an empty grid, an empty line cut, a scale s ≤ 0
     @test_throws ArgumentError brillouin_dos(model, E; W, L, N = 0, P = 8)
     @test_throws ArgumentError linecut(stack, 0)
-    for K in (Jackson(), DeltaChebyshev(0.3, 3), Gaussian(0.05)), s in (0.0, -0.5)
+    for K in (nothing, Jackson(), DeltaChebyshev(0.3, 3), Gaussian(0.05)), s in (0.0, -0.5)
         @test_throws ArgumentError kpm_density([1.0, 0.0], s, [0.0]; kernel = K)
     end
+end
+
+@testset "default kernel: the Gaussian δ_ε with ε = 4/(sP)" begin
+    @test default_kernel(0.2, 500) === Gaussian(4 / (0.2 * 500))
+    A = Hermitian(randn(ComplexF64, 60, 60))
+    s = 0.95 / opnorm(A)
+    P = 300
+    μ = chebyshev_moments(sparse(s * A), [7], P)
+    E = range(-0.6 / s, 0.6 / s; length = 41)
+    G = default_kernel(s, P)
+    @test kpm_density(μ, s, E) == kpm_density(μ, s, E; kernel = nothing) == kpm_density(μ, s, E; kernel = G)
+    @test kpm_density!(zeros(41), μ, s, E) == kpm_density(μ, s, E; kernel = G)
+    # ε follows the number of moments
+    @test kpm_density(view(μ, 1:100), s, E) == kpm_density(μ[1:100], s, E; kernel = Gaussian(4 / (s * 100)))
+    # against the Gaussian-broadened density from the eigenvalues, within the truncation bound
+    exact = gaussian_density(A, 7, E, G.ε)
+    b = maximum(truncation_bound(G, s, E, P))
+    @test maximum(abs, kpm_density(μ, s, E) - exact) ≤ b + 1e-9 * maximum(exact)
+    @test b < 1e-3 / (G.ε * sqrt(2π))                       # P sε = 4: small against the peak of δ_ε
+    @test isfinite(kpm_density(μ, s, [1.01 / s])[1])       # defined for |sE| ≥ 1, where the Jackson density is refused
+    # momentum LDoS
+    E = range(-0.4, 0.4; length = 81)
+    q = [stack.K[2] + SVector(0.01, 0.02)]
+    W, L, P = 0.2, 6.0, 256
+    result = momentum_ldos(model, q, E; W, L, P)
+    G = Gaussian(4 / (result.s * P))
+    @test result.kernel === G && result.resolution == G.ε
+    explicit = momentum_ldos(model, q, E; W, L, P, kernel = G)
+    @test result.ldos == explicit.ldos && result.μ == explicit.μ
+    window = Window(stack, q[1], W, L)
+    H = hamiltonian(model, window)
+    start = [o for t in 1:3 for o in orbitals(zero_label(window, t))]
+    exact = sum(o -> gaussian_density(H, o, E, G.ε), start) / 6
+    @test maximum(abs, result.ldos[1, :] - exact) ≤ maximum(truncation_bound(G, result.s, E, P)) + 1e-9
+    # densities of states
+    E = range(-0.3, 0.3; length = 61)
+    W, L = 0.2, 13.0
+    dos = moire_dos(model, E; W, L, N = 2, P = 64)
+    @test dos.kernel === Gaussian(4 / (dos.s * 64)) && dos.resolution == dos.kernel.ε
+    @test dos.ρ == kpm_density(dos.μ, dos.s, E) == moire_dos(model, E; W, L, N = 2, P = 64, kernel = dos.kernel).ρ
+    grid = brillouin_dos(model, E; W, L, N = 6, P = 64)
+    @test grid.kernel === Gaussian(4 / (grid.s * 64)) && grid.resolution == grid.kernel.ε
+    @test grid.ρ == kpm_density(grid.μ, grid.s, E; kernel = grid.kernel)
 end
 
 @testset "a posteriori bounds (Lemma 4.4, Remark 4.5, Lemma C.4)" begin
@@ -1033,7 +1110,11 @@ end
     arguments = ["8000", "eta=0.02", "20", "m=4"]
     K = Base.invokelatest(kernel_argument!, arguments)
     @test K isa DeltaChebyshev && K.η == 0.02 && length(K.z) == 4 && arguments == ["8000", "20"]
-    @test Base.invokelatest(kernel_argument!, ["1"]) isa Jackson
+    @test Base.invokelatest(kernel_argument!, ["1"]) === nothing                  # the default kernel, ε = 4/(sP)
+    arguments = ["8000", "jackson", "20"]
+    @test Base.invokelatest(kernel_argument!, arguments) isa Jackson && arguments == ["8000", "20"]
+    @test_throws ArgumentError Base.invokelatest(kernel_argument!, ["jackson", "gauss=0.01"])
+    @test Base.invokelatest(kernel_text, nothing, 0.2, 500) == Base.invokelatest(kernel_text, Gaussian(0.04), 0.2, 500)
     @test Base.invokelatest(kernel_argument!, ["gauss=0.01"]) == Gaussian(0.01)
     @test_throws ArgumentError Base.invokelatest(kernel_argument!, ["m=4"])
     @test_throws ArgumentError Base.invokelatest(kernel_argument!, ["eta=0.02", "gauss=0.01"])

@@ -6,7 +6,7 @@
 # Per set: (1) choose_W at L_A and P (Gaussian kernel of width ε), (2) sweep_L at the chosen W,
 # L chosen as the smallest of Ls whose largest difference is at most the floor measured in (1)
 # (the largest of Ls if none), (3) the tight-binding line cut and (4) the continuum line cut
-# (Appendix G, ω₀ = 0.07, ω₁ = 0.11 eV, v_F of the intralayer model) at (W, L, P), Nq = 60 unless PLAN gives Nq,
+# (Appendix G, ω₀ = ω₁ = 0.104 eV from version 0.9.0, v_F of the intralayer model) at (W, L, P), Nq = 60 unless PLAN gives Nq,
 # at the scale of W_ref. Each step writes its own folder in runs/; a step whose result exists
 # is skipped (the line cuts resume).
 using UnrelaxedTTG, CUDA, Printf, LinearAlgebra, SparseArrays
@@ -19,7 +19,9 @@ const ε = 0.0022                               # eV, Gaussian width of the line
 const PLAN = Dict(
     1 => (L_A = 66.325, candidates = (0.30, 0.35, 0.40, 0.45), W_ref = 0.4742, Ls = (47.375, 56.85, 66.325, 75.8), L_ref = 94.75),
     2 => (L_A = 61.12, candidates = (0.20, 0.25, 0.30), W_ref = 0.3771, Ls = (45.84, 53.48, 61.12, 68.76), L_ref = 84.04),
-    5 => (L_A = 132.65, candidates = (0.25, 0.30, 0.35, 0.40), W_ref = 0.48, Ls = (94.75, 113.7, 132.65, 151.6), L_ref = 189.5),
+    # set 5: the reference matrices have about 4.5 million rows; with three of them prepared in advance the assembly
+    # ran out of memory (64 GB) on 8 December 2026, so only one is prepared ahead
+    5 => (L_A = 132.65, candidates = (0.25, 0.30, 0.35, 0.40), W_ref = 0.48, Ls = (94.75, 113.7, 132.65, 151.6), L_ref = 189.5, ahead = 1),
     # set 6: the L values of set 1 times 1.4/1.1 (smallest angle 1.1°), W as for set 5 (W₁ = 0.163); 601 momenta
     6 => (L_A = 84.41, candidates = (0.25, 0.30, 0.35, 0.40), W_ref = 0.48, Ls = (60.30, 72.35, 84.41, 96.47), L_ref = 120.59, Nq = 120),
 )
@@ -31,7 +33,7 @@ for set in (isempty(ARGS) ? (1, 2, 5) : parse.(Int, ARGS))
     p = PLAN[set]
     θ = triple_parameters(set)[1]
     stack = Stack(1.42 * √3, θ)
-    model = Model(stack; τ = 8.5, δ = 6.5)
+    model = Model(stack; CUTOFF...)
     B_H = spectral_bound(model, p.W_ref)[1]
     s = 0.95 / B_H
     P = round(Int, 4 / (s * ε))
@@ -42,7 +44,7 @@ for set in (isempty(ARGS) ? (1, 2, 5) : parse.(Int, ARGS))
     resW = joinpath(dW, "result.txt")
     if !isfile(resW)
         open(joinpath(runs, @sprintf("choose_W_set%d.log", set)), "a") do io
-            choose_W(; set, L = p.L_A, P, candidates = p.candidates, W_ref = p.W_ref, directory = dW, log = io, kernel)
+            choose_W(; set, L = p.L_A, P, candidates = p.candidates, W_ref = p.W_ref, directory = dW, log = io, kernel, ahead = get(p, :ahead, 3))
         end
     end
     res = Dict(first(split(l)) => parse(Float64, last(split(l))) for l in eachline(resW))
@@ -52,7 +54,7 @@ for set in (isempty(ARGS) ? (1, 2, 5) : parse.(Int, ARGS))
     fL = joinpath(runs, @sprintf("sweep_L_set%d_W%.3f_P%d.txt", set, W, P))
     if !isfile(fL)
         r = open(joinpath(runs, @sprintf("sweep_L_set%d.log", set)), "a") do io
-            sweep_L(; set, W, Ls = p.Ls, L_ref = p.L_ref, P, B_H, log = io, kernel)
+            sweep_L(; set, W, Ls = p.Ls, L_ref = p.L_ref, P, B_H, log = io, kernel, ahead = get(p, :ahead, 3))
         end
         worst = vec(maximum(r.difference; dims = 2))
         k = findfirst(≤(floor), worst)
